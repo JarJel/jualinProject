@@ -8,10 +8,10 @@ on:
 
 jobs:
   # ========================================================
-  # 1. Backend Lint & Test (PHP 8.3 / Laravel 12)
+  # 1. Backend Lint & Test (PHP 8.4 / Laravel 13)
   # ========================================================
   backend:
-    name: Backend CI (PHP 8.3)
+    name: Backend CI (PHP 8.4)
     runs-on: ubuntu-latest
 
     services:
@@ -37,7 +37,7 @@ jobs:
       - name: Setup PHP Environment
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, bcmath, redis, zip
           coverage: none
 

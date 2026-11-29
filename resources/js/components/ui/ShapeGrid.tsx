@@ -282,7 +282,7 @@ const traceCell = (
     if ('roundRect' in ctx) {
       (ctx as any).roundRect(x - half, y - half, half * 2, half * 2, r);
     } else {
-      ctx.rect(x - half, y - half, half * 2, half * 2);
+      (ctx as CanvasRenderingContext2D).rect(x - half, y - half, half * 2, half * 2);
     }
   } else if (shape === 'cross') {
     const arm = size * 0.16 + inset;

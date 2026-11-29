@@ -42,19 +42,31 @@ export interface University {
   province?: string;
 }
 
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  listing_type?: 'product' | 'service' | 'both';
+}
+
 export interface Product {
   id: number;
   name: string;
   slug: string;
   description: string;
-  price: number;
+  price: number | string;
   listing_type: 'product' | 'service';
   condition?: 'new' | 'used';
   stock?: number;
   pricing_type?: 'fixed' | 'starting_from' | 'negotiable';
+  service_duration?: string | null;
   location?: string;
-  status: 'active' | 'sold' | 'draft';
+  status: 'active' | 'sold' | 'draft' | 'suspended';
   image_url?: string;
+  primary_image_url?: string | null;
+  category?: Category | null;
+  is_boosted?: boolean;
+  boost_expires_at?: string | null;
   seller?: {
     id: number;
     name: string;

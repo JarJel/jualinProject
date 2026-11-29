@@ -8,7 +8,7 @@ interface PaymentStatusTabProps {
     listing_quota: number;
     remaining_quota: number;
     is_full: boolean;
-    current_plan?: { id: number; name: string; slug: string } | null;
+    current_plan?: { id?: number; name: string; slug?: string } | null;
   } | null;
   boostBalance?: number;
   onNavigate: (path: string) => void;
