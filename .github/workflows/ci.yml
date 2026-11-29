@@ -80,6 +80,17 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: root
 
+      - name: Setup Node.js & Build Vite Assets
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Build Frontend Manifest for Feature Tests
+        run: |
+          npm ci
+          npm run build
+
       - name: Execute Feature & Unit Tests
         run: php artisan test
         env:
