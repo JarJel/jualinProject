@@ -15,8 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->enum('email_type', ['personal', 'campus'])->default('personal');
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('status', ['active', 'suspended', 'deleted'])->default('active');
             $table->rememberToken();
             $table->timestamps();
         });

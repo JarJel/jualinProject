@@ -1,0 +1,236 @@
+erDiagram
+    UNIVERSITIES ||--o{ FACULTIES : has
+    FACULTIES ||--o{ STUDY_PROGRAMS : has
+    UNIVERSITIES ||--o{ USER_PROFILES : belongs_to
+    FACULTIES ||--o{ USER_PROFILES : belongs_to
+    STUDY_PROGRAMS ||--o{ USER_PROFILES : belongs_to
+
+    USERS ||--|| USER_PROFILES : has_one
+    USERS ||--o{ USER_ROLES : has
+    ROLES ||--o{ USER_ROLES : assigned_to
+
+    USERS ||--o{ STUDENT_VERIFICATIONS : submits
+    USERS ||--o| SELLER_ACCOUNTS : owns
+    SELLER_ACCOUNTS ||--o{ REGISTRATION_PAYMENTS : pays
+
+    CATEGORIES ||--o{ CATEGORIES : parent_child
+    CATEGORIES ||--o{ PRODUCTS : categorizes
+    USERS ||--o{ PRODUCTS : sells
+    PRODUCTS ||--o{ PRODUCT_IMAGES : contains
+
+    USERS ||--o{ WISHLISTS : saves
+    PRODUCTS ||--o{ WISHLISTS : saved_in
+
+    PRODUCTS ||--o{ PRODUCT_VIEWS : tracks
+    PRODUCTS ||--o{ CONTACT_CLICKS : tracks
+
+    USERS ||--o{ REPORTS : reports
+    USERS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o{ ADMIN_LOGS : performs
+    USERS ||--o{ MODERATION_LOGS : reviews
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string email_type "personal, campus"
+        string password
+        timestamp email_verified_at
+        string status "active, suspended, deleted"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    USER_PROFILES {
+        bigint id PK
+        bigint user_id FK
+        bigint university_id FK
+        bigint faculty_id FK
+        bigint study_program_id FK
+        string student_number
+        string username UK
+        text bio
+        string avatar
+        string whatsapp_number
+        string city
+        integer graduation_year
+    }
+
+    ROLES {
+        bigint id PK
+        string name UK
+        string description
+    }
+
+    USER_ROLES {
+        bigint user_id FK
+        bigint role_id FK
+    }
+
+    UNIVERSITIES {
+        bigint id PK
+        string name
+        string slug UK
+        json email_domains
+        string logo
+        string website
+        string city
+        string province
+        string status
+    }
+
+    FACULTIES {
+        bigint id PK
+        bigint university_id FK
+        string name
+    }
+
+    STUDY_PROGRAMS {
+        bigint id PK
+        bigint faculty_id FK
+        string name
+        string degree_level
+    }
+
+    STUDENT_VERIFICATIONS {
+        bigint id PK
+        bigint user_id FK
+        string verification_method "campus_email, student_card"
+        string document_path "path_foto_ktm"
+        string status "pending, approved, rejected"
+        timestamp submitted_at
+        bigint reviewed_by FK "admin_user_id"
+        timestamp reviewed_at
+        text rejection_reason
+    }
+
+    SELLER_ACCOUNTS {
+        bigint id PK
+        bigint user_id FK
+        string status "pending, active, suspended"
+        timestamp activated_at
+        timestamp created_at
+    }
+
+    REGISTRATION_PAYMENTS {
+        bigint id PK
+        bigint user_id FK
+        bigint seller_account_id FK
+        string invoice_number UK
+        decimal amount "1000"
+        string payment_method "static_qris"
+        string payment_proof_path "path_bukti_transfer"
+        string sender_name "nama_pengirim_rekening"
+        string payment_status "pending, approved, rejected"
+        timestamp submitted_at
+        bigint reviewed_by FK "admin_user_id"
+        timestamp reviewed_at
+        text rejection_reason
+        timestamp created_at
+    }
+
+    CATEGORIES {
+        bigint id PK
+        string name
+        string slug UK
+        string listing_type "product, service, both"
+        bigint parent_id FK
+        string status
+    }
+
+    PRODUCTS {
+        bigint id PK
+        bigint seller_id FK
+        bigint category_id FK
+        string listing_type "product, service"
+        string name
+        string slug UK
+        text description
+        decimal price
+        string condition "new, used"
+        integer stock
+        string pricing_type "fixed, starting_from, negotiable"
+        string service_duration
+        string service_area
+        string location
+        string status "draft, active, sold, suspended"
+        timestamp published_at
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at
+    }
+
+    PRODUCT_IMAGES {
+        bigint id PK
+        bigint product_id FK
+        string image_path
+        boolean is_primary
+        integer sort_order
+    }
+
+    WISHLISTS {
+        bigint id PK
+        bigint user_id FK
+        bigint product_id FK
+        timestamp created_at
+    }
+
+    PRODUCT_VIEWS {
+        bigint id PK
+        bigint product_id FK
+        string visitor_id
+        bigint user_id FK
+        timestamp viewed_at
+    }
+
+    CONTACT_CLICKS {
+        bigint id PK
+        bigint product_id FK
+        bigint seller_id FK
+        string visitor_id
+        bigint user_id FK
+        timestamp clicked_at
+    }
+
+    REPORTS {
+        bigint id PK
+        bigint reporter_id FK
+        string target_type
+        bigint target_id
+        string report_category
+        text description
+        string status
+        bigint assigned_admin FK
+        timestamp resolved_at
+        timestamp created_at
+    }
+
+    MODERATION_LOGS {
+        bigint id PK
+        bigint admin_id FK
+        string target_type
+        bigint target_id
+        string action
+        text reason
+        timestamp created_at
+    }
+
+    NOTIFICATIONS {
+        bigint id PK
+        bigint user_id FK
+        string title
+        text message
+        string type
+        timestamp read_at
+        timestamp created_at
+    }
+
+    ADMIN_LOGS {
+        bigint id PK
+        bigint admin_id FK
+        string action
+        string entity_type
+        bigint entity_id
+        json metadata
+        timestamp created_at
+    }

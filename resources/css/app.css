@@ -4,6 +4,80 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Jualin Color Palette dari design_system_color_palette_jualin.md */
+    --color-jualin-purple: #5E369C;
+    --color-jualin-pink: #EC407A;
+    --color-jualin-orchid: #CE93D8;
+    --color-jualin-lilac: #E1BEEF;
+    --color-jualin-kraft: #F4B886;
+    --color-jualin-canvas: #FAF7FC;
+    --color-jualin-plum: #1F1235;
+    --color-jualin-muted: #6E5D85;
+    --color-jualin-border: #EAE2F2;
+
+    /* Semantics */
+    --color-jualin-success: #10B981;
+    --color-jualin-warning: #F59E0B;
+    --color-jualin-error: #E11D48;
+}
+
+:root {
+  --color-brand-purple: #5E369C;
+  --color-brand-pink: #EC407A;
+  --color-brand-orchid: #CE93D8;
+  --color-brand-lilac: #E1BEEF;
+  --color-bg-primary: #FFFFFF;
+  --color-bg-secondary: #FAF7FC;
+  --color-text-primary: #1F1235;
+  --color-text-secondary: #6E5D85;
+  --color-border: #EAE2F2;
+  --color-accent-kraft: #F4B886;
+  --gradient-brand: linear-gradient(135deg, #EC407A 0%, #CE93D8 50%, #5E369C 100%);
+  --gradient-cta: linear-gradient(90deg, #5E369C 0%, #EC407A 100%);
+}
+
+/* Infinite Marquee Animation */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex !important;
+  width: max-content !important;
+  animation: marquee 25s linear infinite !important;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused !important;
+}
+
+/* Slide in from left with fade for secondary sub-nav */
+@keyframes slideInLeftSubNav {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-subnav-in {
+  animation: slideInLeftSubNav 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
 }

@@ -1,0 +1,538 @@
+openapi: 3.0.3
+info:
+  title: Jualin API Documentation
+  description: |
+    Dokumentasi resmi REST API untuk platform Student Marketplace **Jualin** (Multi-University Commerce Platform).
+    Mengakomodasi seluruh modul bisnis dari PRD v1.0:
+    - **Authentication & Profile** (Login, Register, Sanctum Session)
+    - **Student Verification** (Email Kampus & Upload KTM)
+    - **Seller Activation & QRIS** (QRIS Statis Rp1.000 + Manual Verification)
+    - **Catalog & Products** (Barang & Jasa, Search, Multi-Filter Kampus)
+    - **Seller Dashboard & Engagement** (Views, WhatsApp Contact Clicks, Wishlist)
+    - **Superadmin & Moderation** (KTM Review, Payment Approval, Takedown Listing)
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8000/api
+    description: Local Development Server
+
+tags:
+  - name: Auth & Account
+    description: Registrasi, login, autentikasi session, profil mahasiswa
+  - name: Student Verification
+    description: Pengajuan verifikasi identitas mahasiswa (email kampus / upload KTM)
+  - name: Seller Activation & Payment
+    description: Pengajuan akun seller, pembayaran aktivasi QRIS statis Rp1.000, dan upload bukti transfer
+  - name: Catalog & Products
+    description: Penelusuran publik produk barang & jasa, pencarian, dan filter kampus
+  - name: Seller Management
+    description: Pengelolaan iklan listing seller, update stok/status, dan ringkasan metrik
+  - name: Engagement & Analytics
+    description: Wishlist, pelacakan tayangan produk, dan klik kontak WhatsApp
+  - name: Superadmin & Moderation
+    description: Validasi verifikasi KTM, approval pembayaran seller, dan moderasi konten
+
+paths:
+  # =========================================================================
+  # 1. AUTH & ACCOUNT
+  # =========================================================================
+  /auth/register:
+    post:
+      tags: [Auth & Account]
+      summary: Registrasi Akun Mahasiswa Baru
+      description: Mendaftar akun baru dengan email pribadi atau email kampus.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation, university_id]
+              properties:
+                name:
+                  type: string
+                  example: Ahmad Fauzi
+                email:
+                  type: string
+                  format: email
+                  example: ahmad@student.ui.ac.id
+                password:
+                  type: string
+                  format: password
+                  example: Rahasia123!
+                password_confirmation:
+                  type: string
+                  format: password
+                  example: Rahasia123!
+                university_id:
+                  type: integer
+                  example: 1
+      responses:
+        201:
+          description: Akun berhasil didaftarkan.
+        422:
+          description: Validasi gagal (email duplikat, password tidak cocok).
+
+  /auth/login:
+    post:
+      tags: [Auth & Account]
+      summary: Login Pengguna
+      description: Masuk ke sistem menggunakan email dan password untuk mendapatkan sesi Sanctum.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: ahmad@student.ui.ac.id
+                password:
+                  type: string
+                  example: Rahasia123!
+      responses:
+        200:
+          description: Login berhasil.
+        401:
+          description: Kredensial tidak valid.
+
+  /auth/logout:
+    post:
+      tags: [Auth & Account]
+      summary: Logout Pengguna
+      security:
+        - sanctumAuth: []
+      responses:
+        200:
+          description: Berhasil keluar.
+
+  /user/profile:
+    get:
+      tags: [Auth & Account]
+      summary: Dapatkan Profil Pengguna Login
+      security:
+        - sanctumAuth: []
+      responses:
+        200:
+          description: Data detail akun dan profil pengguna.
+    put:
+      tags: [Auth & Account]
+      summary: Perbarui Profil Pengguna
+      security:
+        - sanctumAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bio:
+                  type: string
+                whatsapp_number:
+                  type: string
+                  example: "081234567890"
+                city:
+                  type: string
+                  example: Depok
+                graduation_year:
+                  type: integer
+                  example: 2027
+      responses:
+        200:
+          description: Profil berhasil diperbarui.
+
+  # =========================================================================
+  # 2. STUDENT VERIFICATION
+  # =========================================================================
+  /verification/status:
+    get:
+      tags: [Student Verification]
+      summary: Cek Status Verifikasi Mahasiswa
+      security:
+        - sanctumAuth: []
+      responses:
+        200:
+          description: Mengembalikan status verifikasi (unverified, pending, approved, rejected).
+
+  /verification/submit-ktm:
+    post:
+      tags: [Student Verification]
+      summary: Unggah Dokumen / Foto KTM untuk Verifikasi Manual
+      security:
+        - sanctumAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [ktm_image]
+              properties:
+                ktm_image:
+                  type: string
+                  format: binary
+                  description: File foto/scan KTM (JPG, PNG, PDF maks 2MB)
+      responses:
+        200:
+          description: Berkas KTM berhasil diunggah dan menunggu review admin.
+
+  # =========================================================================
+  # 3. SELLER ACTIVATION & PAYMENT (QRIS STATIS)
+  # =========================================================================
+  /seller/activation/request:
+    post:
+      tags: [Seller Activation & Payment]
+      summary: Ajukan Aktivasi Hak Seller
+      description: Menginisiasi pengajuan aktivasi seller seumur hidup (Rp1.000).
+      security:
+        - sanctumAuth: []
+      responses:
+        200:
+          description: Mengembalikan detail instruksi pembayaran dan gambar QRIS statis.
+
+  /seller/activation/upload-proof:
+    post:
+      tags: [Seller Activation & Payment]
+      summary: Unggah Bukti Transfer Pembayaran QRIS Statis
+      security:
+        - sanctumAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [payment_proof, sender_name]
+              properties:
+                payment_proof:
+                  type: string
+                  format: binary
+                  description: Tangkapan layar bukti transfer berhasil
+                sender_name:
+                  type: string
+                  example: Ahmad Fauzi
+      responses:
+        200:
+          description: Bukti pembayaran tersimpan, menunggu verifikasi manual admin.
+
+  # =========================================================================
+  # 4. CATALOG & PRODUCTS (PUBLIC)
+  # =========================================================================
+  /products:
+    get:
+      tags: [Catalog & Products]
+      summary: Telusuri Katalog Produk & Jasa
+      description: Endpoint publik tanpa login. Mendukung filter multi-universitas, kategori, dan kata kunci.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: Kata kunci pencarian judul atau deskripsi
+        - in: query
+          name: university_id
+          schema:
+            type: integer
+          description: Filter berdasarkan universitas penjual
+        - in: query
+          name: category_id
+          schema:
+            type: integer
+          description: Filter ID kategori
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [product, service]
+          description: Filter barang atau jasa
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+      responses:
+        200:
+          description: Daftar produk dan jasa terpaginasi.
+
+  /products/{slug}:
+    get:
+      tags: [Catalog & Products]
+      summary: Detail Produk atau Jasa
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Detail penawaran, foto-foto, info penjual, dan tombol WhatsApp.
+        404:
+          description: Produk tidak ditemukan atau telah dihapus.
+
+  # =========================================================================
+  # 5. SELLER MANAGEMENT
+  # =========================================================================
+  /seller/products:
+    get:
+      tags: [Seller Management]
+      summary: Daftar Listing Milik Seller
+      security:
+        - sanctumAuth: []
+      responses:
+        200:
+          description: Daftar seluruh penawaran yang diunggah oleh seller yang sedang login.
+    post:
+      tags: [Seller Management]
+      summary: Buat Iklan Penawaran Baru (Barang / Jasa)
+      security:
+        - sanctumAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, category_id, listing_type, price, description, images]
+              properties:
+                name:
+                  type: string
+                  example: Buku Kalkulus Purcell Edisi 9
+                category_id:
+                  type: integer
+                  example: 3
+                listing_type:
+                  type: string
+                  enum: [product, service]
+                  example: product
+                price:
+                  type: number
+                  example: 75000
+                condition:
+                  type: string
+                  enum: [new, used]
+                  example: used
+                stock:
+                  type: integer
+                  example: 1
+                description:
+                  type: string
+                  example: Masih mulus, tidak ada coretan pulpen.
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Upload hingga 5 foto produk
+      responses:
+        201:
+          description: Iklan produk berhasil diterbitkan.
+
+  /seller/products/{id}/status:
+    patch:
+      tags: [Seller Management]
+      summary: Ubah Status Produk (misal Tandai Terjual / Sold)
+      security:
+        - sanctumAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [active, sold, draft]
+                  example: sold
+      responses:
+        200:
+          description: Status produk berhasil diperbarui.
+
+  # =========================================================================
+  # 6. ENGAGEMENT & ANALYTICS
+  # =========================================================================
+  /analytics/track-view:
+    post:
+      tags: [Engagement & Analytics]
+      summary: Catat Tayangan Produk (Product Views)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id]
+              properties:
+                product_id:
+                  type: integer
+      responses:
+        200:
+          description: Event kunjungan tercatat.
+
+  /analytics/track-contact:
+    post:
+      tags: [Engagement & Analytics]
+      summary: Catat Klik Tombol WhatsApp (Contact Clicks)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id]
+              properties:
+                product_id:
+                  type: integer
+      responses:
+        200:
+          description: Event klik kontak tercatat.
+
+  /wishlist:
+    get:
+      tags: [Engagement & Analytics]
+      summary: Daftar Produk Favorit Pengguna
+      security:
+        - sanctumAuth: []
+      responses:
+        200:
+          description: Daftar wishlist user.
+    post:
+      tags: [Engagement & Analytics]
+      summary: Tambah / Hapus Produk dari Wishlist (Toggle)
+      security:
+        - sanctumAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id]
+              properties:
+                product_id:
+                  type: integer
+      responses:
+        200:
+          description: Wishlist berhasil di-update.
+
+  # =========================================================================
+  # 7. SUPERADMIN & MODERATION
+  # =========================================================================
+  /admin/verifications/pending:
+    get:
+      tags: [Superadmin & Moderation]
+      summary: Daftar Pengajuan KTM Mahasiswa Menunggu Validasi
+      security:
+        - sanctumAuth: []
+      responses:
+        200:
+          description: Daftar antrean approval KTM.
+
+  /admin/verifications/{id}/review:
+    post:
+      tags: [Superadmin & Moderation]
+      summary: Setujui atau Tolak Verifikasi KTM Mahasiswa
+      security:
+        - sanctumAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [approve, reject]
+                rejection_reason:
+                  type: string
+                  example: Foto KTM buram atau nama tidak sesuai.
+      responses:
+        200:
+          description: Status verifikasi mahasiswa berhasil diproses.
+
+  /admin/payments/pending:
+    get:
+      tags: [Superadmin & Moderation]
+      summary: Daftar Pembayaran Aktivasi Seller QRIS Menunggu Validasi
+      security:
+        - sanctumAuth: []
+      responses:
+        200:
+          description: Daftar antrean bukti transfer QRIS Rp1.000.
+
+  /admin/payments/{id}/review:
+    post:
+      tags: [Superadmin & Moderation]
+      summary: Setujui atau Tolak Pembayaran Aktivasi Seller
+      security:
+        - sanctumAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [approve, reject]
+                rejection_reason:
+                  type: string
+                  example: Bukti transfer tidak tertera di mutasi rekening.
+      responses:
+        200:
+          description: Pembayaran diproses dan akun seller diaktifkan otomatis jika disetujui.
+
+  /admin/products/{id}/takedown:
+    post:
+      tags: [Superadmin & Moderation]
+      summary: Takedown Iklan Penawaran yang Melanggar Aturan
+      security:
+        - sanctumAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  example: Barang terlarang di lingkungan kampus.
+      responses:
+        200:
+          description: Produk berhasil di-takedown dari katalog publik.
+
+components:
+  securitySchemes:
+    sanctumAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Masukkan Bearer Token yang didapatkan saat registrasi atau login (contoh '1|abcdef123...')

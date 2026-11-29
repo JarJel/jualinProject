@@ -1,0 +1,116 @@
+<?php
+
+use App\Http\Controllers\Api\AdminDashboardController;
+use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Auth\PasswordResetController;
+use App\Http\Controllers\Api\MonetizationController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\SellerActivationController;
+use App\Http\Controllers\Api\VerificationController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes - Jualin Student Marketplace
+|--------------------------------------------------------------------------
+*/
+
+// =========================================================================
+// 1. PUBLIC ROUTES (Auth & Master Data)
+// =========================================================================
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/forgot-password', [PasswordResetController::class, 'forgotPassword']);
+    Route::post('/verify-reset-otp', [PasswordResetController::class, 'verifyResetOtp']);
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
+});
+
+// Master publik & Katalog pencarian (Full-text, Multi-Universitas, Kategori, Sorting, Caching)
+Route::get('/universities', [VerificationController::class, 'getUniversities']);
+Route::get('/categories', [ProductController::class, 'getCategories']);
+Route::get('/products', [ProductController::class, 'publicIndex']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+
+// =========================================================================
+// 2. PROTECTED ROUTES (Otentikasi Bearer Token)
+// =========================================================================
+Route::middleware('auth:sanctum')->group(function () {
+    // Auth, OTP Verifikasi & Profil
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::post('/auth/verify-otp', [AuthController::class, 'verifyEmailOtp']);
+    Route::post('/auth/resend-otp', [AuthController::class, 'resendEmailOtp']);
+
+    Route::get('/user/profile', [AuthController::class, 'profile']);
+    Route::put('/user/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/user/change-password', [AuthController::class, 'changePassword']);
+
+    // Campus Verification (FR-011 s.d FR-014)
+    Route::prefix('verification')->group(function () {
+        Route::get('/status', [VerificationController::class, 'status']);
+        Route::post('/submit-ktm', [VerificationController::class, 'submitKtm']);
+    });
+
+    // Seller Activation & Payment (FR-015 s.d FR-018)
+    Route::prefix('seller/activation')->group(function () {
+        Route::get('/status', [SellerActivationController::class, 'getStatus']);
+        Route::post('/submit-payment', [SellerActivationController::class, 'submitPayment']);
+        Route::post('/review-payment/{id}', [SellerActivationController::class, 'reviewPayment']);
+    });
+
+    // Product & Services Management (FR-019 s.d FR-024)
+    Route::post('/products/{id}/report', [ProductController::class, 'reportProduct']);
+    Route::prefix('seller/products')->group(function () {
+        Route::get('/', [ProductController::class, 'getSellerProducts']);
+        Route::post('/', [ProductController::class, 'store']);
+        Route::get('/{id}', [ProductController::class, 'show']);
+        Route::put('/{id}', [ProductController::class, 'update']);
+        Route::delete('/{id}', [ProductController::class, 'destroy']);
+        Route::post('/{id}/boost', [MonetizationController::class, 'boostProduct']);
+    });
+
+    // Seller Quota & Boost Monetization
+    Route::prefix('seller')->group(function () {
+        Route::get('/quota', [MonetizationController::class, 'getQuota']);
+        Route::get('/plans', [MonetizationController::class, 'getPlans']);
+        Route::get('/entitlements', [MonetizationController::class, 'getEntitlements']);
+        Route::get('/boosts', [MonetizationController::class, 'getBoosts']);
+        Route::get('/product-boosts', [MonetizationController::class, 'getProductBoosts']);
+    });
+
+    Route::get('/boost-packages', [MonetizationController::class, 'getBoostPackages']);
+
+    // Superadmin Moderation & Management (Fase 7: FR-036, FR-037, FR-038)
+    Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::get('/analytics', [AdminDashboardController::class, 'getAnalytics']);
+        Route::get('/listings', [AdminDashboardController::class, 'getListings']);
+        Route::post('/listings/{id}/moderate', [AdminDashboardController::class, 'toggleListingStatus']);
+        Route::get('/users', [AdminDashboardController::class, 'getUsers']);
+        Route::post('/users/{id}/moderate', [AdminDashboardController::class, 'toggleUserStatus']);
+
+        // Community Reports (Laporan Pelanggaran Komunitas)
+        Route::get('/reports', [AdminDashboardController::class, 'getReports']);
+        Route::post('/reports/{id}/resolve', [AdminDashboardController::class, 'resolveReport']);
+
+        // Verifikasi User Jadi Seller (FR-017 & FR-018 Pembayaran QRIS Rp1.000)
+        Route::get('/seller-activations', [AdminDashboardController::class, 'getSellerActivations']);
+        Route::post('/seller-activations/{id}/review', [AdminDashboardController::class, 'reviewSellerActivation']);
+
+        // KTM Verification Queue (disiapkan bila dibutuhkan nanti)
+        Route::get('/verifications/pending', [VerificationController::class, 'pendingVerifications']);
+        Route::post('/verifications/{id}/review', [VerificationController::class, 'reviewVerification']);
+
+        // Kelola Paket Seller
+        Route::get('/plans', [AdminDashboardController::class, 'getPlans']);
+        Route::post('/plans', [AdminDashboardController::class, 'storePlan']);
+        Route::put('/plans/{id}', [AdminDashboardController::class, 'updatePlan']);
+        Route::delete('/plans/{id}', [AdminDashboardController::class, 'deletePlan']);
+    });
+});
+
+// Public Seller Plans untuk halaman aktivasi seller
+Route::get('/seller-plans', function () {
+    return response()->json([
+        'plans' => \App\Models\SellerPlan::where('is_active', true)->orderBy('price')->get(),
+    ]);
+});
