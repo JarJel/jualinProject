@@ -258,6 +258,7 @@ export const SuperadminDashboard: React.FC<SuperadminDashboardProps> = ({ onNavi
   const [pendingActivationsCount, setPendingActivationsCount] = useState<number>(0);
 
   useEffect(() => {
+    if (activeTab === 'analytics') fetchAnalytics();
     api
       .get<{ total?: number }>('/admin/seller-activations?status=pending&per_page=1')
       .then((res) => {
