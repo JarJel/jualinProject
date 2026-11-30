@@ -14,6 +14,9 @@ import { CreateProductPage } from './pages/seller/CreateProductPage';
 import { SuperadminDashboard } from './pages/SuperadminDashboard';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { OtpVerification } from './pages/OtpVerification';
+import { TermsPage } from './pages/TermsPage';
+import { CodGuidePage } from './pages/CodGuidePage';
+import { FeedbackPage } from './pages/FeedbackPage';
 import { User } from './types';
 import api from './api/client';
 
@@ -124,6 +127,12 @@ export default function App() {
         return <PurchaseHistory onNavigate={navigate} />;
       case '/verification':
         return <VerificationStatus onNavigate={navigate} />;
+      case '/syarat-ketentuan':
+        return <TermsPage onNavigate={navigate} />;
+      case '/panduan-cod':
+        return <CodGuidePage onNavigate={navigate} />;
+      case '/feedback':
+        return <FeedbackPage onNavigate={navigate} />;
       case '/activation':
         return <SellerLanding onNavigate={navigate} />;
       case '/seller/payment':
@@ -169,7 +178,7 @@ export default function App() {
         {renderContent()}
       </main>
       <Snackbar message={globalSnackbar} onClose={() => setGlobalSnackbar(null)} />
-      {!isDashboardView && <Footer />}
+      {!isDashboardView && <Footer onNavigate={navigate} />}
     </div>
   );
 }

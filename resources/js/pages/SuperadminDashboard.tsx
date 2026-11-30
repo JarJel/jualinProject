@@ -19,6 +19,7 @@ import { UsersTab } from './admin/UsersTab';
 import { ReportsTab } from './admin/ReportsTab';
 import { SellerVerificationTab } from './admin/SellerVerificationTab';
 import { AdminPlansTab } from './admin/AdminPlansTab';
+import { AdminFeedbackTab } from './admin/AdminFeedbackTab';
 import { DashboardSidebar } from '../layouts/DashboardSidebar';
 
 interface SuperadminDashboardProps {
@@ -27,9 +28,9 @@ interface SuperadminDashboardProps {
   onLogout: () => void;
 }
 
-type AdminTab = 'analytics' | 'listings' | 'users' | 'reports' | 'seller-verification' | 'plans';
+type AdminTab = 'analytics' | 'listings' | 'users' | 'reports' | 'seller-verification' | 'plans' | 'feedbacks';
 
-const VALID_TABS: AdminTab[] = ['analytics', 'listings', 'users', 'reports', 'seller-verification', 'plans'];
+const VALID_TABS: AdminTab[] = ['analytics', 'listings', 'users', 'reports', 'seller-verification', 'plans', 'feedbacks'];
 
 export const SuperadminDashboard: React.FC<SuperadminDashboardProps> = ({ onNavigate, user, onLogout }) => {
   // Sync tab dengan URL query parameter (?tab=...) agar tetap persisten saat di-refresh
@@ -256,6 +257,7 @@ export const SuperadminDashboard: React.FC<SuperadminDashboardProps> = ({ onNavi
 
   // Effects per tab
   const [pendingActivationsCount, setPendingActivationsCount] = useState<number>(0);
+  const [unreadFeedbackCount, setUnreadFeedbackCount] = useState<number>(0);
 
   useEffect(() => {
     if (activeTab === 'analytics') fetchAnalytics();
@@ -264,6 +266,14 @@ export const SuperadminDashboard: React.FC<SuperadminDashboardProps> = ({ onNavi
       .then((res) => {
         if (typeof res?.total === 'number') {
           setPendingActivationsCount(res.total);
+        }
+      })
+      .catch(() => {});
+    api
+      .get<{ unread_count?: number }>('/admin/feedbacks?status=unread')
+      .then((res) => {
+        if (typeof res?.unread_count === 'number') {
+          setUnreadFeedbackCount(res.unread_count);
         }
       })
       .catch(() => {});
@@ -452,6 +462,7 @@ export const SuperadminDashboard: React.FC<SuperadminDashboardProps> = ({ onNavi
           { id: 'seller-verification', label: 'Verifikasi Seller (QRIS)', icon: CreditCard01, badge: pendingActivationsCount },
           { id: 'plans', label: 'Kelola Paket', icon: CreditCard01 },
           { id: 'reports', label: 'Laporan Komunitas', icon: Flag01 },
+          { id: 'feedbacks', label: 'Feedback & Saran', icon: Flag01, badge: unreadFeedbackCount },
         ]}
         activeTab={activeTab}
         onTabChange={(tabId) => setActiveTab(tabId as AdminTab)}
@@ -543,6 +554,11 @@ export const SuperadminDashboard: React.FC<SuperadminDashboardProps> = ({ onNavi
 
           {/* TAB 6: KELOLA PAKET */}
           {activeTab === 'plans' && <AdminPlansTab />}
+
+          {/* TAB 7: FEEDBACK & SARAN ANONIM */}
+          {activeTab === 'feedbacks' && (
+            <AdminFeedbackTab onUnreadCountChange={setUnreadFeedbackCount} />
+          )}
 
           {/* TAB 5: SELLER VERIFICATION */}
           {activeTab === 'seller-verification' && (

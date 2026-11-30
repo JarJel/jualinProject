@@ -93,6 +93,26 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
   const [scrollY, setScrollY] = useState<number>(0);
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  const getCardMotionProps = (direction: 'left' | 'right', delay = 0) => ({
+    initial: isMobile
+      ? { opacity: 0, x: direction === 'left' ? -48 : 48 }
+      : { opacity: 0, y: 28 },
+    whileInView: isMobile ? { opacity: 1, x: 0 } : { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.2 },
+    transition: { duration: 0.55, delay, ease: 'easeOut' as const },
+  });
   const [dynamicPlans, setDynamicPlans] = useState<
     Array<{
       id?: number;
@@ -387,10 +407,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 border-t border-l border-white/15">
             {/* Feature 1 */}
             <motion.div
-              initial={{ opacity: 0, x: -48 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, ease: 'easeOut' }}
+              {...getCardMotionProps('left', 0)}
               className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors"
             >
               <span className="font-mono text-xs text-[#E1BEEF] font-bold">01 / KEAMANAN</span>
@@ -402,10 +419,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
 
             {/* Feature 2 */}
             <motion.div
-              initial={{ opacity: 0, x: 48 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
+              {...getCardMotionProps('right', 0.12)}
               className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors"
             >
               <span className="font-mono text-xs text-[#E1BEEF] font-bold">02 / TRANSAKSI</span>
@@ -417,10 +431,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
 
             {/* Feature 3 */}
             <motion.div
-              initial={{ opacity: 0, x: -48 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: 0.2, ease: 'easeOut' }}
+              {...getCardMotionProps('left', 0.24)}
               className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors"
             >
               <span className="font-mono text-xs text-[#E1BEEF] font-bold">03 / JANGKAUAN</span>
@@ -432,10 +443,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
 
             {/* Feature 4 */}
             <motion.div
-              initial={{ opacity: 0, x: 48 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: 0.3, ease: 'easeOut' }}
+              {...getCardMotionProps('right', 0.36)}
               className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors"
             >
               <span className="font-mono text-xs text-[#E1BEEF] font-bold">04 / EKONOMI</span>
@@ -562,10 +570,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
 
           <div className="grid md:grid-cols-3 gap-10">
             <motion.div
-              initial={{ opacity: 0, x: -48 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, ease: 'easeOut' }}
+              {...getCardMotionProps('left', 0)}
               className="border-t-2 border-[#0B0B0C] pt-6 space-y-3"
             >
               <span className="font-display font-bold text-5xl text-[#0B0B0C]/15 font-mono">01</span>
@@ -576,10 +581,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: 48 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: 0.12, ease: 'easeOut' }}
+              {...getCardMotionProps('right', 0.12)}
               className="border-t-2 border-[#0B0B0C] pt-6 space-y-3"
             >
               <span className="font-display font-bold text-5xl text-[#0B0B0C]/15 font-mono">02</span>
@@ -590,10 +592,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: -48 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: 0.24, ease: 'easeOut' }}
+              {...getCardMotionProps('left', 0.24)}
               className="border-t-2 border-[#5E369C] pt-6 space-y-3"
             >
               <span className="font-display font-bold text-5xl text-[#5E369C] font-mono">03</span>

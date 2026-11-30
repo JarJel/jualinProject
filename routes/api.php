@@ -105,6 +105,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/plans', [AdminDashboardController::class, 'storePlan']);
         Route::put('/plans/{id}', [AdminDashboardController::class, 'updatePlan']);
         Route::delete('/plans/{id}', [AdminDashboardController::class, 'deletePlan']);
+
+        // Kelola Feedback & Saran Anonim
+        Route::get('/feedbacks', [AdminDashboardController::class, 'getFeedbacks']);
+        Route::post('/feedbacks/{id}/review', [AdminDashboardController::class, 'reviewFeedback']);
     });
 });
 
@@ -113,4 +117,22 @@ Route::get('/seller-plans', function () {
     return response()->json([
         'plans' => \App\Models\SellerPlan::where('is_active', true)->orderBy('price')->get(),
     ]);
+});
+
+// Public Feedback & Saran Anonim
+Route::post('/feedback', function (\Illuminate\Http\Request $request) {
+    $validated = $request->validate([
+        'category' => ['required', 'in:saran,bug,lainnya'],
+        'message' => ['required', 'string', 'min:10', 'max:2000'],
+    ]);
+
+    \App\Models\Feedback::create([
+        'category' => $validated['category'],
+        'message' => $validated['message'],
+        'status' => 'unread',
+    ]);
+
+    return response()->json([
+        'message' => 'Terima kasih! Feedback anonim Anda telah masuk ke tim peninjau Jualin.',
+    ], 201);
 });

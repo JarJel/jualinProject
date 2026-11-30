@@ -561,4 +561,47 @@ class AdminDashboardController extends Controller
             'message' => 'Paket seller berhasil dihapus.',
         ]);
     }
+
+    /**
+     * Daftar feedback anonim untuk Superadmin.
+     */
+    public function getFeedbacks(Request $request): JsonResponse
+    {
+        $status = $request->query('status');
+        $perPage = min((int) $request->query('per_page', 10), 50);
+        $query = \App\Models\Feedback::latest();
+
+        if ($status && in_array($status, ['unread', 'reviewed'])) {
+            $query->where('status', $status);
+        }
+
+        $paginated = $query->paginate($perPage);
+
+        return response()->json([
+            'feedbacks' => $paginated->items(),
+            'current_page' => $paginated->currentPage(),
+            'last_page' => $paginated->lastPage(),
+            'total_filtered' => $paginated->total(),
+            'total_count' => \App\Models\Feedback::count(),
+            'unread_count' => \App\Models\Feedback::where('status', 'unread')->count(),
+            'reviewed_count' => \App\Models\Feedback::where('status', 'reviewed')->count(),
+        ]);
+    }
+
+    /**
+     * Tandai feedback sudah ditinjau oleh Superadmin.
+     */
+    public function reviewFeedback(int $id): JsonResponse
+    {
+        $feedback = \App\Models\Feedback::findOrFail($id);
+        $feedback->update([
+            'status' => 'reviewed',
+            'reviewed_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'Feedback ditandai sudah ditinjau.',
+            'feedback' => $feedback->fresh(),
+        ]);
+    }
 }
