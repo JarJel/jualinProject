@@ -45,14 +45,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, user, o
     }
   };
 
-  const isSeller = Boolean(
+  const isAdmin = Boolean(
+    user?.roles?.some(r => r.name === 'superadmin' || r.name === 'admin')
+  );
+
+  const isSeller = !isAdmin && Boolean(
     user?.seller_account ||
     user?.sellerAccount ||
     user?.roles?.some(r => r.name === 'seller')
-  );
-
-  const isAdmin = Boolean(
-    user?.roles?.some(r => r.name === 'superadmin' || r.name === 'admin')
   );
 
   return (
