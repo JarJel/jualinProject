@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button, Input, Badge } from '../components/ui';
 import api from '../api/client';
+import { compressImageToWebp } from '../utils/imageCompression';
 
 interface SellerPaymentProps {
   onNavigate: (path: string) => void;
@@ -168,68 +169,6 @@ export const SellerPayment: React.FC<SellerPaymentProps> = ({ onNavigate }) => {
     };
   }, [previewUrl]);
 
-  // Helper: konversi gambar otomatis di sisi browser ke WebP agar ringan dan seragam
-  const compressImage = async (fileToCompress: File): Promise<File> => {
-    if (fileToCompress.type === 'image/webp' && fileToCompress.size <= 1.2 * 1024 * 1024) {
-      return fileToCompress;
-    }
-
-    return new Promise((resolve) => {
-      const img = new Image();
-      const objectUrl = URL.createObjectURL(fileToCompress);
-
-      img.onload = () => {
-        URL.revokeObjectURL(objectUrl);
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-
-        // Skala maksimal lebar/tinggi 1600px untuk mempertahankan keterbacaan teks bukti transfer
-        const maxDimension = 1600;
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, width, height);
-          canvas.toBlob(
-            (blob) => {
-              if (blob) {
-                const compressedFile = new File([blob], fileToCompress.name.replace(/\.[^/.]+$/, "") + ".webp", {
-                  type: 'image/webp',
-                  lastModified: Date.now(),
-                });
-                resolve(compressedFile);
-              } else {
-                resolve(fileToCompress);
-              }
-            },
-            'image/webp',
-            0.85
-          );
-        } else {
-          resolve(fileToCompress);
-        }
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        resolve(fileToCompress);
-      };
-
-      img.src = objectUrl;
-    });
-  };
-
   const handleFileSelect = (selectedFile: File | null) => {
     if (!selectedFile) return;
 
@@ -304,7 +243,7 @@ export const SellerPayment: React.FC<SellerPaymentProps> = ({ onNavigate }) => {
 
     try {
       // Kompres otomatis file jika ukurannya melebihi batasan server
-      const readyFile = await compressImage(file);
+      const readyFile = await compressImageToWebp(file);
 
       const formData = new FormData();
       formData.append('sender_name', senderName);
@@ -319,12 +258,24 @@ export const SellerPayment: React.FC<SellerPaymentProps> = ({ onNavigate }) => {
       setUploadProgress(100);
 
       setTimeout(() => {
-        setSuccessMsg(res.message);
+        setSuccessMsg(res.message || 'Bukti pembayaran berhasil dikirim!');
         removeFile();
         setSenderName('');
         setUploadProgress(0);
-        onNavigate('/seller/dashboard?tab=settings');
-      }, 600);
+
+        // Setelah beberapa detik menampilkan status berhasil, langsung arahkan ke Dashboard -> Pengaturan Profil
+        setTimeout(() => {
+          const username = api.getUser()?.name || 'Seller';
+          sessionStorage.setItem(
+            'global_snackbar',
+            JSON.stringify({
+              type: 'success',
+              text: `Terima kasih dan selamat datang ${username}!`,
+            })
+          );
+          onNavigate('/seller/dashboard?tab=settings');
+        }, 1800);
+      }, 400);
     } catch (err: any) {
       clearInterval(progressInterval);
       setUploadProgress(0);
@@ -343,10 +294,10 @@ export const SellerPayment: React.FC<SellerPaymentProps> = ({ onNavigate }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F4F0] flex flex-col items-center justify-center p-8">
-        <div className="w-10 h-10 border-4 border-[#0B0B0C] border-t-transparent rounded-sm animate-spin mb-4"></div>
-        <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#0B0B0C]/70">
-          Memuat data pembayaran aktivasi...
+      <div className="min-h-screen bg-[#F4F4F0] flex flex-col items-center justify-center px-4 text-center">
+        <div className="w-10 h-10 border-4 border-[#0B0B0C] border-t-transparent rounded-full animate-spin mb-4" />
+        <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#0B0B0C]">
+          Memuat status pembayaran...
         </p>
       </div>
     );
@@ -453,7 +404,6 @@ export const SellerPayment: React.FC<SellerPaymentProps> = ({ onNavigate }) => {
         {data?.latest_payment && data.latest_payment.payment_status === 'pending' && (
           <div className="p-5 bg-blue-50 border border-blue-300 rounded-sm text-xs text-blue-950 mb-8 space-y-2">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse"></span>
               <span className="font-display font-bold text-sm">Pembayaran Anda Sedang Ditinjau Admin</span>
             </div>
             <p className="text-blue-800 leading-relaxed font-mono text-[11px]">

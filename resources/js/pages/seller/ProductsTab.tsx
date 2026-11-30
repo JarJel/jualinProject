@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Image01, Trash01, ChevronLeft, ChevronRight, CheckCircle, Zap } from '@untitledui/icons';
+import { Plus, Image01, Trash01, ChevronLeft, ChevronRight, CheckCircle, Zap, Edit02, SearchLg } from '@untitledui/icons';
 import { Product } from '../../types';
 
 interface ProductsTabProps {
@@ -14,6 +14,8 @@ interface ProductsTabProps {
   } | null;
   boostBalance?: number;
   onOpenAddModal: () => void;
+  onEditProduct?: (id: number) => void;
+  onToggleStatus?: (id: number, nextStatus: 'active' | 'draft') => void;
   onDeleteProduct: (id: number) => void;
   onMarkAsSold: (id: number) => void;
   onBoostProduct?: (id: number) => void;
@@ -28,20 +30,39 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   quotaInfo,
   boostBalance = 0,
   onOpenAddModal,
+  onEditProduct,
+  onToggleStatus,
   onDeleteProduct,
   onMarkAsSold,
   onBoostProduct,
 }) => {
   const [page, setPage] = useState<number>(1);
-  const totalPages = Math.max(1, Math.ceil(products.length / ITEMS_PER_PAGE));
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'draft' | 'sold' | 'boosted'>('all');
+
+  const filteredProducts = products.filter((item) => {
+    const matchesSearch =
+      !searchQuery.trim() ||
+      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus =
+      statusFilter === 'all'
+        ? true
+        : statusFilter === 'boosted'
+        ? Boolean(item.is_boosted)
+        : item.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
 
   useEffect(() => {
     if (page > totalPages) {
       setPage(totalPages);
     }
-  }, [products.length, page, totalPages]);
+  }, [filteredProducts.length, page, totalPages]);
 
-  const paginatedProducts = products.slice(
+  const paginatedProducts = filteredProducts.slice(
     (page - 1) * ITEMS_PER_PAGE,
     page * ITEMS_PER_PAGE
   );
@@ -83,13 +104,57 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
         </div>
       </div>
 
+      {/* Filter & Search Bar Etalase Seller */}
+      {products.length > 0 && (
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-white p-3.5 rounded-sm border border-[#0B0B0C]/20">
+          <div className="relative flex-1">
+            <SearchLg className="w-4 h-4 text-[#0B0B0C]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Cari produk di etalase Anda..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              className="w-full h-9 pl-9 pr-3 bg-[#F4F4F0] border border-[#0B0B0C]/20 rounded-sm text-xs focus:outline-none focus:border-[#0B0B0C]"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'all', label: 'Semua' },
+              { id: 'active', label: 'Aktif' },
+              { id: 'draft', label: 'Draft' },
+              { id: 'sold', label: 'Terjual' },
+              { id: 'boosted', label: 'Boosted' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(tab.id as any);
+                  setPage(1);
+                }}
+                className={`px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase rounded-sm border transition-colors cursor-pointer ${
+                  statusFilter === tab.id
+                    ? 'bg-[#0B0B0C] text-[#E1BEEF] border-[#0B0B0C]'
+                    : 'bg-[#F4F4F0] text-[#0B0B0C]/70 border-[#0B0B0C]/15 hover:border-[#0B0B0C]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* List Produk */}
       {loadingProducts ? (
         <div className="py-12 text-center">
           <div className="w-8 h-8 border-2 border-[#0B0B0C] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
           <p className="font-mono text-xs text-[#0B0B0C]/60">Memuat katalog Anda...</p>
         </div>
-      ) : products.length === 0 ? (
+      ) : filteredProducts.length === 0 ? (
         <div className="p-12 bg-white rounded-sm border border-[#0B0B0C]/25 text-center">
           <p className="font-display text-sm font-bold text-[#0B0B0C]">Belum ada barang di etalase Anda.</p>
           <p className="text-xs text-[#0B0B0C]/60 mt-1 mb-4">Mulai tawarkan barang kuliah atau jasa freelance Anda.</p>
@@ -170,6 +235,26 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                       title="Tandai Sudah Terjual"
                     >
                       <CheckCircle className="w-3 h-3" /> Terjual
+                    </button>
+                  )}
+                  {onToggleStatus && (item.status === 'active' || item.status === 'draft') && (
+                    <button
+                      type="button"
+                      onClick={() => onToggleStatus(item.id, item.status === 'active' ? 'draft' : 'active')}
+                      className="px-2 py-1 font-mono text-[10px] font-bold uppercase bg-white text-[#0B0B0C] hover:bg-[#F4F4F0] rounded-sm border border-[#0B0B0C]/25 transition-colors cursor-pointer"
+                      title={item.status === 'active' ? 'Arsipkan ke Draft' : 'Aktifkan Kembali'}
+                    >
+                      {item.status === 'active' ? 'Draft' : 'Aktifkan'}
+                    </button>
+                  )}
+                  {onEditProduct && (
+                    <button
+                      type="button"
+                      onClick={() => onEditProduct(item.id)}
+                      className="p-1.5 text-[#0B0B0C]/70 hover:text-[#5E369C] hover:bg-[#FAF7FC] rounded-sm transition-colors cursor-pointer"
+                      title="Edit Produk"
+                    >
+                      <Edit02 className="w-4 h-4" />
                     </button>
                   )}
                   <button

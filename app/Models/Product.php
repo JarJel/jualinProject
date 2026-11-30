@@ -34,10 +34,31 @@ class Product extends Model
     protected $casts = [
         'price' => 'decimal:2',
         'stock' => 'integer',
+        'views_count' => 'integer',
+        'wa_clicks_count' => 'integer',
         'published_at' => 'datetime',
     ];
 
-    protected $appends = ['primary_image_url'];
+    protected $appends = ['primary_image_url', 'is_boosted'];
+
+    public function getIsBoostedAttribute(): bool
+    {
+        if (array_key_exists('is_boosted', $this->attributes)) {
+            return (bool) $this->attributes['is_boosted'];
+        }
+
+        if ($this->relationLoaded('activeBoost')) {
+            return $this->activeBoost !== null;
+        }
+
+        if ($this->relationLoaded('boosts')) {
+            return $this->boosts->contains(
+                fn (ProductBoost $boost) => $boost->status === 'active' && $boost->ends_at && $boost->ends_at->isFuture()
+            );
+        }
+
+        return $this->activeBoost()->exists();
+    }
 
     public function getPrimaryImageUrlAttribute(): ?string
     {
@@ -63,5 +84,24 @@ class Product extends Model
     public function primaryImage(): HasOne
     {
         return $this->hasOne(ProductImage::class)->where('is_primary', true);
+    }
+
+    public function boosts(): HasMany
+    {
+        return $this->hasMany(ProductBoost::class, 'product_id');
+    }
+
+    public function activeBoost(): HasOne
+    {
+        return $this->hasOne(ProductBoost::class, 'product_id')
+            ->where('status', 'active')
+            ->where('ends_at', '>', now());
+    }
+
+    public function scopeWithBoostStatus($query)
+    {
+        return $query->withExists([
+            'boosts as is_boosted' => fn ($q) => $q->where('status', 'active')->where('ends_at', '>', now()),
+        ]);
     }
 }

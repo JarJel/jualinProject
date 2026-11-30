@@ -131,7 +131,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
     const loadPlans = async () => {
       try {
         if (api.getToken()) {
-          const res = await api.get<{ plans: any[] }>('/monetization/plans');
+          const res = await api.get<{ plans: any[] }>('/seller/plans');
           if (res?.plans?.length) {
             setDynamicPlans(res.plans);
             return;

@@ -57,7 +57,7 @@ class FileStorageService
      */
     public function uploadPaymentProof(UploadedFile $file, int $userId): string
     {
-        $disk = self::getPublicDisk();
+        $disk = self::getPrivateDisk();
         $filename = 'pay_u' . $userId . '_' . Str::random(16) . '.' . $file->getClientOriginalExtension();
         $path = 'payment_proofs/' . date('Y');
 

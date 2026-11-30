@@ -53,8 +53,9 @@ class ProductController extends Controller
             sort($parsedUniIds);
         }
 
-        // Cache Key unik berdasarkan parameter query
-        $cacheKey = 'catalog_search_' . md5(json_encode([
+        // Cache Key unik berdasarkan parameter query + versi cache katalog
+        $cacheVersion = (int) Cache::get('catalog_cache_version', 1);
+        $cacheKey = 'catalog_search_v' . $cacheVersion . '_' . md5(json_encode([
             'q' => $search,
             'cat' => $categoryId,
             'type' => $listingType,
@@ -81,7 +82,7 @@ class ProductController extends Controller
                 'seller' => function ($q) {
                     $q->select('id', 'name')->with(['profile.university', 'sellerAccount']);
                 },
-            ])->where('status', 'active');
+            ])->withBoostStatus()->where('status', 'active');
 
             // 1. Full-text / Search term (nama, deskripsi, lokasi)
             if (!empty($search)) {
@@ -114,7 +115,9 @@ class ProductController extends Controller
                 });
             }
 
-            // 6. Sorting
+            // 6. Sorting (Prioritaskan produk Boost aktif terlebih dahulu)
+            $query->orderByDesc('is_boosted');
+
             switch ($sortBy) {
                 case 'price_asc':
                     $query->orderBy('price', 'asc');
@@ -159,12 +162,90 @@ class ProductController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $products = Product::with(['category', 'images'])
-            ->where('seller_id', $user->id)
-            ->latest()
-            ->paginate($request->query('per_page', 15));
+        $search = trim((string) $request->query('q', ''));
+        $status = $request->query('status');
+        $perPage = min((int) $request->query('per_page', 15), 100);
+
+        $query = Product::with(['category', 'images'])
+            ->withBoostStatus()
+            ->where('seller_id', $user->id);
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($status === 'boosted') {
+            $query->whereHas('boosts', function ($q) {
+                $q->where('status', 'active')->where('ends_at', '>', now());
+            });
+        } elseif ($status && in_array($status, ['active', 'draft', 'sold', 'suspended'])) {
+            $query->where('status', $status);
+        }
+
+        $products = $query->latest()->paginate($perPage);
 
         return response()->json($products);
+    }
+
+    /**
+     * Catat tayangan detail produk (Views)
+     */
+    public function trackView(int $id): JsonResponse
+    {
+        $updated = Product::where('id', $id)->increment('views_count');
+        if (!$updated) {
+            return response()->json(['message' => 'Produk tidak ditemukan.'], 404);
+        }
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Catat klik tombol Chat WhatsApp
+     */
+    public function trackWaClick(int $id): JsonResponse
+    {
+        $updated = Product::where('id', $id)->increment('wa_clicks_count');
+        if (!$updated) {
+            return response()->json(['message' => 'Produk tidak ditemukan.'], 404);
+        }
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Halaman Etalase Toko Publik Seller
+     */
+    public function getSellerStorefront(int $sellerId): JsonResponse
+    {
+        $seller = User::with(['profile.university', 'sellerAccount'])
+            ->select('id', 'name', 'email_verified_at')
+            ->findOrFail($sellerId);
+
+        $products = Product::with(['category', 'images'])
+            ->withBoostStatus()
+            ->where('seller_id', $seller->id)
+            ->where('status', 'active')
+            ->orderByDesc('is_boosted')
+            ->latest('published_at')
+            ->latest('id')
+            ->get();
+
+        return response()->json([
+            'seller' => [
+                'id' => $seller->id,
+                'name' => $seller->name,
+                'is_verified' => (bool) $seller->email_verified_at,
+                'city' => $seller->profile?->city,
+                'bio' => $seller->profile?->bio,
+                'whatsapp_number' => $seller->profile?->whatsapp_number,
+                'university' => $seller->profile?->university?->name,
+            ],
+            'products' => $products,
+        ]);
     }
 
     /**
@@ -262,14 +343,20 @@ class ProductController extends Controller
                 }
             }
 
-            // Bersihkan cache katalog agar produk baru langsung tayang
-            Cache::flush();
+            // Invalidate cache katalog secara terisolasi tanpa menghapus cache global
+            $this->bumpCatalogCacheVersion();
 
             return response()->json([
                 'message' => 'Produk / jasa berhasil diterbitkan ke katalog!',
                 'product' => $product->load(['category', 'images']),
             ], 201);
         });
+    }
+
+    public static function bumpCatalogCacheVersion(): void
+    {
+        $current = (int) Cache::get('catalog_cache_version', 1);
+        Cache::forever('catalog_cache_version', $current + 1);
     }
 
     /**
@@ -306,6 +393,11 @@ class ProductController extends Controller
             'service_area' => ['nullable', 'string', 'max:150'],
             'location' => ['nullable', 'string', 'max:150'],
             'status' => ['nullable', 'in:active,draft,sold'],
+            'delete_image_ids' => ['nullable', 'array'],
+            'delete_image_ids.*' => ['integer'],
+            'primary_image_id' => ['nullable', 'integer'],
+            'images' => ['nullable', 'array', 'max:5'],
+            'images.*' => ['file', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
         ]);
 
         if (isset($validated['status']) && $validated['status'] === 'active' && $product->status !== 'active') {
@@ -317,8 +409,41 @@ class ProductController extends Controller
             }
         }
 
-        $product->update($validated);
-        Cache::flush();
+        $productFields = collect($validated)->except(['delete_image_ids', 'primary_image_id', 'images'])->toArray();
+        $product->update($productFields);
+
+        if (!empty($validated['delete_image_ids'])) {
+            $toDelete = ProductImage::where('product_id', $product->id)
+                ->whereIn('id', $validated['delete_image_ids'])
+                ->get();
+            foreach ($toDelete as $img) {
+                $this->fileService->deleteFile($img->image_path);
+                $img->delete();
+            }
+        }
+
+        if ($request->hasFile('images')) {
+            $existingCount = ProductImage::where('product_id', $product->id)->count();
+            $files = array_slice($request->file('images'), 0, max(0, 5 - $existingCount));
+            foreach ($files as $idx => $uploadedFile) {
+                $path = $this->fileService->uploadProductImage($uploadedFile);
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'image_path' => $path,
+                    'is_primary' => ($existingCount === 0 && $idx === 0),
+                    'sort_order' => $existingCount + $idx,
+                ]);
+            }
+        }
+
+        if (!empty($validated['primary_image_id'])) {
+            ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
+            ProductImage::where('product_id', $product->id)
+                ->where('id', $validated['primary_image_id'])
+                ->update(['is_primary' => true]);
+        }
+
+        $this->bumpCatalogCacheVersion();
 
         return response()->json([
             'message' => 'Informasi produk berhasil diperbarui.',
@@ -336,7 +461,7 @@ class ProductController extends Controller
 
         $product = Product::where('seller_id', $user->id)->findOrFail($id);
         $product->delete();
-        Cache::flush();
+        $this->bumpCatalogCacheVersion();
 
         return response()->json([
             'message' => 'Produk berhasil dihapus dari etalase Anda.',

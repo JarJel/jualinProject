@@ -31,6 +31,9 @@ Route::get('/universities', [VerificationController::class, 'getUniversities']);
 Route::get('/categories', [ProductController::class, 'getCategories']);
 Route::get('/products', [ProductController::class, 'publicIndex']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::post('/products/{id}/track-view', [ProductController::class, 'trackView']);
+Route::post('/products/{id}/track-wa-click', [ProductController::class, 'trackWaClick']);
+Route::get('/sellers/{id}/storefront', [ProductController::class, 'getSellerStorefront']);
 
 // =========================================================================
 // 2. PROTECTED ROUTES (Otentikasi Bearer Token)

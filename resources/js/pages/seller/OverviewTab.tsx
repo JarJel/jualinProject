@@ -100,8 +100,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
         <div className="p-6 bg-white rounded-sm border border-[#0B0B0C]/25">
           <span className="font-mono text-[11px] font-bold uppercase text-[#0B0B0C]/60 block mb-2">Klik Chat WA</span>
-          <span className="font-display text-3xl font-bold text-emerald-600">0</span>
-          <span className="font-mono text-[11px] text-[#0B0B0C]/55 block mt-2">Calon pembeli</span>
+          <span className="font-display text-3xl font-bold text-emerald-600">
+            {products.reduce((sum, p) => sum + Number(p.wa_clicks_count || 0), 0)}
+          </span>
+          <span className="font-mono text-[11px] text-[#0B0B0C]/55 block mt-2">
+            {products.reduce((sum, p) => sum + Number(p.views_count || 0), 0)} tayangan detail
+          </span>
         </div>
 
         <div className="p-6 bg-white rounded-sm border border-[#0B0B0C]/25">

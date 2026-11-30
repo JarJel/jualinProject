@@ -396,6 +396,24 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, us
     });
   };
 
+  const handleToggleStatus = async (id: number, nextStatus: 'active' | 'draft') => {
+    try {
+      await api.put(`/seller/products/${id}`, { status: nextStatus });
+      setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, status: nextStatus } : p)));
+      api.get<any>('/seller/quota').then((resQuota) => {
+        if (resQuota?.quota) setQuotaInfo(resQuota.quota);
+      }).catch(() => {});
+      showSnackbar(
+        'success',
+        nextStatus === 'draft'
+          ? 'Produk dipindahkan ke Draft (slot kuota dibebaskan).'
+          : 'Produk berhasil diaktifkan kembali di katalog!'
+      );
+    } catch (err: any) {
+      showSnackbar('error', err?.data?.message || 'Gagal mengubah status produk.');
+    }
+  };
+
   const handleMarkAsSold = (id: number) => {
     setConfirmDialog({
       isOpen: true,
@@ -566,6 +584,8 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, us
                 }
                 onNavigate('/seller/products/create');
               }}
+              onEditProduct={(id) => onNavigate(`/seller/products/edit?id=${id}`)}
+              onToggleStatus={handleToggleStatus}
               onDeleteProduct={handleDeleteProduct}
               onMarkAsSold={handleMarkAsSold}
               onBoostProduct={handleBoostProduct}

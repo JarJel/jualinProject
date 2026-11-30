@@ -67,6 +67,8 @@ export interface Product {
   category?: Category | null;
   is_boosted?: boolean;
   boost_expires_at?: string | null;
+  views_count?: number;
+  wa_clicks_count?: number;
   seller?: {
     id: number;
     name: string;

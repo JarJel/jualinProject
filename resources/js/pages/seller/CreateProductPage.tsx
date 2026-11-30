@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/client';
 import { Category } from '../../types';
+import { compressImageToWebp } from '../../utils/imageCompression';
 
 interface CreateProductPageProps {
   onNavigate: (path: string) => void;
@@ -81,9 +82,12 @@ export const CreateProductPage: React.FC<CreateProductPageProps> = ({ onNavigate
       if (location.trim()) {
         formData.append('location', location.trim());
       }
-      images.forEach((file) => {
-        formData.append('images[]', file);
-      });
+      if (images.length > 0) {
+        const compressedFiles = await Promise.all(images.map((file) => compressImageToWebp(file)));
+        compressedFiles.forEach((file) => {
+          formData.append('images[]', file);
+        });
+      }
       formData.append('primary_image_index', String(primaryImageIndex));
 
       await api.post('/seller/products', formData);

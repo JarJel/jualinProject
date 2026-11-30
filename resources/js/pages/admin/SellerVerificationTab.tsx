@@ -148,7 +148,14 @@ export const SellerVerificationTab: React.FC<SellerVerificationTabProps> = ({
                       {item.payment_proof_path ? (
                         <button
                           type="button"
-                          onClick={() => onSelectProofUrl(item.payment_proof_path.startsWith('http') ? item.payment_proof_path : `/storage/${item.payment_proof_path}`)}
+                          onClick={() =>
+                            onSelectProofUrl(
+                              (item as any).payment_proof_url ||
+                                (item.payment_proof_path.startsWith('http')
+                                  ? item.payment_proof_path
+                                  : `/storage/${item.payment_proof_path}`)
+                            )
+                          }
                           className="text-[11px] font-bold text-[#5E369C] hover:underline flex items-center gap-1"
                         >
                           <FileCheck02 className="w-3.5 h-3.5" /> Lihat Bukti

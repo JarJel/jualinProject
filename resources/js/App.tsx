@@ -1,24 +1,53 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
 import { Snackbar, Footer } from './components/ui';
 import { Home } from './pages/Home';
-import { Login } from './pages/Login';
-import { Register } from './pages/Register';
-import { VerificationStatus } from './pages/VerificationStatus';
-import { Profile } from './pages/Profile';
-import { PurchaseHistory } from './pages/PurchaseHistory';
-import { SellerLanding } from './pages/SellerLanding';
-import { SellerPayment } from './pages/SellerPayment';
-import { SellerDashboard } from './pages/SellerDashboard';
-import { CreateProductPage } from './pages/seller/CreateProductPage';
-import { SuperadminDashboard } from './pages/SuperadminDashboard';
-import { ForgotPassword } from './pages/ForgotPassword';
-import { OtpVerification } from './pages/OtpVerification';
-import { TermsPage } from './pages/TermsPage';
-import { CodGuidePage } from './pages/CodGuidePage';
-import { FeedbackPage } from './pages/FeedbackPage';
 import { User } from './types';
 import api from './api/client';
+
+const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
+const Register = lazy(() => import('./pages/Register').then((m) => ({ default: m.Register })));
+const VerificationStatus = lazy(() =>
+  import('./pages/VerificationStatus').then((m) => ({ default: m.VerificationStatus }))
+);
+const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
+const PurchaseHistory = lazy(() =>
+  import('./pages/PurchaseHistory').then((m) => ({ default: m.PurchaseHistory }))
+);
+const SellerLanding = lazy(() =>
+  import('./pages/SellerLanding').then((m) => ({ default: m.SellerLanding }))
+);
+const SellerPayment = lazy(() =>
+  import('./pages/SellerPayment').then((m) => ({ default: m.SellerPayment }))
+);
+const SellerDashboard = lazy(() =>
+  import('./pages/SellerDashboard').then((m) => ({ default: m.SellerDashboard }))
+);
+const CreateProductPage = lazy(() =>
+  import('./pages/seller/CreateProductPage').then((m) => ({ default: m.CreateProductPage }))
+);
+const EditProductPage = lazy(() =>
+  import('./pages/seller/EditProductPage').then((m) => ({ default: m.EditProductPage }))
+);
+const SuperadminDashboard = lazy(() =>
+  import('./pages/SuperadminDashboard').then((m) => ({ default: m.SuperadminDashboard }))
+);
+const ForgotPassword = lazy(() =>
+  import('./pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword }))
+);
+const OtpVerification = lazy(() =>
+  import('./pages/OtpVerification').then((m) => ({ default: m.OtpVerification }))
+);
+const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })));
+const CodGuidePage = lazy(() =>
+  import('./pages/CodGuidePage').then((m) => ({ default: m.CodGuidePage }))
+);
+const FeedbackPage = lazy(() =>
+  import('./pages/FeedbackPage').then((m) => ({ default: m.FeedbackPage }))
+);
+const SellerStorefrontPage = lazy(() =>
+  import('./pages/SellerStorefrontPage').then((m) => ({ default: m.SellerStorefrontPage }))
+);
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname || '/');
@@ -101,6 +130,9 @@ export default function App() {
 
   const renderContent = () => {
     const cleanPath = currentPath.split('?')[0];
+    if (cleanPath === '/toko' || cleanPath.startsWith('/toko/')) {
+      return <SellerStorefrontPage onNavigate={navigate} />;
+    }
     switch (cleanPath) {
       case '/login':
         return (
@@ -139,6 +171,8 @@ export default function App() {
         return <SellerPayment onNavigate={navigate} />;
       case '/seller/products/create':
         return <CreateProductPage onNavigate={navigate} />;
+      case '/seller/products/edit':
+        return <EditProductPage onNavigate={navigate} />;
       case '/seller/dashboard':
         return (
           <SellerDashboard
@@ -175,7 +209,15 @@ export default function App() {
         />
       )}
       <main className="flex-1">
-        {renderContent()}
+        <Suspense
+          fallback={
+            <div className="min-h-[60vh] flex items-center justify-center bg-[#F4F4F0]">
+              <div className="w-8 h-8 border-2 border-[#0B0B0C] border-t-transparent rounded-full animate-spin" />
+            </div>
+          }
+        >
+          {renderContent()}
+        </Suspense>
       </main>
       <Snackbar message={globalSnackbar} onClose={() => setGlobalSnackbar(null)} />
       {!isDashboardView && <Footer onNavigate={navigate} />}

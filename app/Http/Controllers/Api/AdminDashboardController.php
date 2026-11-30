@@ -381,6 +381,24 @@ class AdminDashboardController extends Controller
 
         $activations = $query->latest()->paginate($perPage);
 
+        $fileService = app(\App\Services\FileStorageService::class);
+        $privateDisk = \App\Services\FileStorageService::getPrivateDisk();
+
+        $activations->getCollection()->transform(function ($item) use ($fileService, $privateDisk) {
+            if ($item->payment_proof_path) {
+                if (str_starts_with($item->payment_proof_path, 'http')) {
+                    $item->payment_proof_url = $item->payment_proof_path;
+                } elseif (\Illuminate\Support\Facades\Storage::disk($privateDisk)->exists($item->payment_proof_path)) {
+                    $item->payment_proof_url = $fileService->getPrivateDocumentUrl($item->payment_proof_path, 30);
+                } else {
+                    $item->payment_proof_url = '/storage/' . ltrim($item->payment_proof_path, '/');
+                }
+            } else {
+                $item->payment_proof_url = null;
+            }
+            return $item;
+        });
+
         return response()->json($activations);
     }
 
@@ -451,17 +469,45 @@ class AdminDashboardController extends Controller
                 $payment->user->roles()->attach($sellerRole->id);
             }
 
+            try {
+                if ($payment->user?->email) {
+                    $labelType = $payment->payment_type === 'boost' ? 'Pembelian Product Boost' : ($payment->payment_type === 'upgrade' ? 'Upgrade Paket Seller' : 'Aktivasi Seller');
+                    \Illuminate\Support\Facades\Mail::raw(
+                        "Halo {$payment->user->name},\n\n{$labelType} Anda (Invoice {$payment->invoice_number}) telah DISETUJUI oleh Superadmin Jualin.\nKuota/fitur baru Anda sekarang sudah aktif di Dashboard Seller.\n\nSalam,\nTim Jualin",
+                        function ($m) use ($payment, $labelType) {
+                            $m->to($payment->user->email)->subject("[Jualin] {$labelType} Disetujui");
+                        }
+                    );
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Gagal mengirim email approval seller: ' . $e->getMessage());
+            }
+
             return response()->json([
                 'message' => 'Aktivasi penjual disetujui! User ' . $payment->user->name . ' telah aktif sebagai seller.',
                 'payment' => $payment->fresh(['user.profile.university', 'sellerAccount']),
             ]);
         } else {
+            $reason = $request->input('rejection_reason', 'Bukti pembayaran tidak valid atau tidak terbaca.');
             $payment->update([
                 'payment_status' => 'rejected',
                 'reviewed_by' => $admin->id,
                 'reviewed_at' => now(),
-                'rejection_reason' => $request->input('rejection_reason', 'Bukti pembayaran tidak valid atau tidak terbaca.'),
+                'rejection_reason' => $reason,
             ]);
+
+            try {
+                if ($payment->user?->email) {
+                    \Illuminate\Support\Facades\Mail::raw(
+                        "Halo {$payment->user->name},\n\nPengajuan pembayaran Anda (Invoice {$payment->invoice_number}) DITOLAK dengan alasan:\n\"{$reason}\"\n\nSilakan unggah ulang bukti transfer yang valid melalui Dashboard Seller.\n\nSalam,\nTim Jualin",
+                        function ($m) use ($payment) {
+                            $m->to($payment->user->email)->subject('[Jualin] Pembayaran Perlu Diperbaiki');
+                        }
+                    );
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Gagal mengirim email penolakan seller: ' . $e->getMessage());
+            }
 
             return response()->json([
                 'message' => 'Pengajuan aktivasi penjual ditolak.',

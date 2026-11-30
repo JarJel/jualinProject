@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\Api\ProductController;
 use App\Models\BoostPackage;
 use App\Models\BoostTransaction;
 use App\Models\Product;
@@ -101,7 +102,7 @@ class BoostService
             $startsAt = now();
             $endsAt = now()->addDays(max(1, (int) $transaction->duration_days));
 
-            return ProductBoost::create([
+            $productBoost = ProductBoost::create([
                 'product_id' => $product->id,
                 'boost_transaction_id' => $transaction->id,
                 'seller_id' => $seller->id,
@@ -109,6 +110,10 @@ class BoostService
                 'ends_at' => $endsAt,
                 'status' => 'active',
             ]);
+
+            ProductController::bumpCatalogCacheVersion();
+
+            return $productBoost;
         });
     }
 
@@ -117,8 +122,14 @@ class BoostService
      */
     public function expireFinishedBoosts(): int
     {
-        return ProductBoost::where('status', 'active')
+        $updated = ProductBoost::where('status', 'active')
             ->where('ends_at', '<=', now())
             ->update(['status' => 'completed']);
+
+        if ($updated > 0) {
+            ProductController::bumpCatalogCacheVersion();
+        }
+
+        return $updated;
     }
 }

@@ -241,6 +241,8 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       return;
     }
 
+    api.post(`/products/${item.id}/track-wa-click`).catch(() => {});
+
     // Format nomor WhatsApp (08xx -> 628xx)
     let cleanWa = wa.replace(/[^0-9]/g, '');
     if (cleanWa.startsWith('0')) {
@@ -257,6 +259,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     setActiveImageIndex(0);
     setShowReportModal(false);
     setReportStatusMsg(null);
+    api.post(`/products/${item.id}/track-view`).catch(() => {});
   };
 
   // Kirim Laporan Iklan
@@ -917,7 +920,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
                 {/* Card Penjual & Aksi */}
                 <div className="space-y-3 pt-3 border-t border-[#0B0B0C]/15">
-                  <div className="p-3 rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/15 flex items-center justify-between">
+                  <div className="p-3 rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/15 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 overflow-hidden">
                       <div className="w-10 h-10 rounded-xs bg-[#0B0B0C] text-[#E1BEEF] flex items-center justify-center font-bold text-sm shrink-0">
                         {selectedProduct.seller?.name ? selectedProduct.seller.name.charAt(0).toUpperCase() : 'M'}
@@ -934,9 +937,19 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                         </p>
                       </div>
                     </div>
-                    <span className="text-[9px] font-mono uppercase font-bold px-2 py-0.5 rounded-xs bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0">
-                      Terverifikasi
-                    </span>
+                    {selectedProduct.seller?.id && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const sellerId = selectedProduct.seller?.id;
+                          setSelectedProduct(null);
+                          onNavigate(`/toko/${sellerId}`);
+                        }}
+                        className="text-[10px] font-mono uppercase font-bold px-2.5 py-1.5 rounded-xs bg-white text-[#5E369C] border border-[#5E369C]/35 hover:bg-[#5E369C] hover:text-white transition-colors shrink-0 cursor-pointer"
+                      >
+                        Lihat Toko &rarr;
+                      </button>
+                    )}
                   </div>
 
                   {/* Tombol Hubungi WhatsApp & Tombol Laporkan Iklan */}
