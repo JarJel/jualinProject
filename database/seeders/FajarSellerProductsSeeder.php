@@ -21,10 +21,10 @@ class FajarSellerProductsSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::where('email', 'umemiya207@gmail.com')->first();
+        $user = User::where('name', 'like', '%JarJel%')->first();
 
         if (!$user) {
-            $this->command->error('User Fajar dengan email umemiya207@gmail.com tidak ditemukan.');
+            $this->command->error('User dengan nama JarJel tidak ditemukan.');
             return;
         }
 

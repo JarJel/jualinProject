@@ -14,6 +14,14 @@ export const Login: React.FC<AuthProps> = ({ onNavigate, onLoginSuccess }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [emailHistory] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('jualin_email_history');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +36,13 @@ export const Login: React.FC<AuthProps> = ({ onNavigate, onLoginSuccess }) => {
 
       if (res.token) {
         api.setToken(res.token);
+      }
+
+      try {
+        const nextHistory = [email, ...emailHistory.filter((e) => e !== email)].slice(0, 5);
+        localStorage.setItem('jualin_email_history', JSON.stringify(nextHistory));
+      } catch {
+        // Abaikan jika localStorage penuh
       }
 
       if (res.user) {
@@ -83,12 +98,20 @@ export const Login: React.FC<AuthProps> = ({ onNavigate, onLoginSuccess }) => {
             </label>
             <input
               type="email"
+              name="email"
+              autoComplete="email"
+              list="login-email-history"
               placeholder="nama@gmail.com atau nama@kampus.ac.id"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full h-11 px-3.5 bg-[#F4F4F0] border border-[#0B0B0C]/30 rounded-sm text-sm text-[#0B0B0C] focus:outline-none focus:border-[#0B0B0C] focus:bg-white transition-colors"
             />
+            <datalist id="login-email-history">
+              {emailHistory.map((item) => (
+                <option key={item} value={item} />
+              ))}
+            </datalist>
           </div>
 
           <div>

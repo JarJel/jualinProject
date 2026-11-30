@@ -24,6 +24,14 @@ export const Register: React.FC<AuthProps> = ({ onNavigate }) => {
   const [universities, setUniversities] = useState<UniversityItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [emailHistory] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('jualin_email_history');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Ambil data universitas aktif untuk dropdown
   useEffect(() => {
@@ -61,6 +69,13 @@ export const Register: React.FC<AuthProps> = ({ onNavigate }) => {
 
       if (res.token) {
         api.setToken(res.token);
+      }
+
+      try {
+        const nextHistory = [email, ...emailHistory.filter((e) => e !== email)].slice(0, 5);
+        localStorage.setItem('jualin_email_history', JSON.stringify(nextHistory));
+      } catch {
+        // Abaikan jika localStorage penuh
       }
 
       sessionStorage.setItem('pending_otp_email', email);
@@ -131,12 +146,20 @@ export const Register: React.FC<AuthProps> = ({ onNavigate }) => {
             </label>
             <input
               type="email"
+              name="email"
+              autoComplete="email"
+              list="register-email-history"
               placeholder="nama@gmail.com atau nama@kampus.ac.id"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full h-11 px-3.5 bg-[#F4F4F0] border border-[#0B0B0C]/30 rounded-sm text-sm text-[#0B0B0C] focus:outline-none focus:border-[#0B0B0C] focus:bg-white transition-colors"
             />
+            <datalist id="register-email-history">
+              {emailHistory.map((item) => (
+                <option key={item} value={item} />
+              ))}
+            </datalist>
             <p className="font-mono text-[11px] text-[#0B0B0C]/55 mt-1">
               Kode OTP verifikasi akan dikirimkan ke email ini.
             </p>

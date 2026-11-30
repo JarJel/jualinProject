@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Menu01, XClose } from '@untitledui/icons';
 import { Button } from './ui';
 import { User } from '../types';
 import api from '../api/client';
@@ -12,7 +14,12 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, user, onLogout }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [currentPath]);
 
   // Tutup dropdown jika klik di luar
   useEffect(() => {
@@ -273,8 +280,94 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, user, o
               </button>
             </div>
           )}
+
+          {/* Mobile Burger Bar Button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden p-2 rounded-sm border border-[#0B0B0C]/25 bg-white text-[#0B0B0C] hover:border-[#0B0B0C] transition-colors cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+          >
+            {mobileMenuOpen ? <XClose className="w-5 h-5" /> : <Menu01 className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+
+      {/* Smooth Mobile Burger Menu Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: 'easeInOut' }}
+            className="md:hidden overflow-hidden border-t border-[#0B0B0C]/15 bg-[#F4F4F0]"
+          >
+            <div className="px-5 py-4 space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate('/');
+                }}
+                className={`w-full text-left px-3 py-2.5 rounded-sm font-mono text-xs font-bold uppercase transition-colors cursor-pointer ${
+                  currentPath === '/'
+                    ? 'bg-[#0B0B0C] text-[#E1BEEF]'
+                    : 'text-[#0B0B0C]/80 hover:bg-white'
+                }`}
+              >
+                Katalog
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate('/activation');
+                }}
+                className={`w-full text-left px-3 py-2.5 rounded-sm font-mono text-xs font-bold uppercase transition-colors cursor-pointer ${
+                  currentPath === '/activation'
+                    ? 'bg-[#0B0B0C] text-[#E1BEEF]'
+                    : 'text-[#0B0B0C]/80 hover:bg-white'
+                }`}
+              >
+                Aktivasi Seller
+              </button>
+
+              {currentPath === '/activation' && (
+                <div className="pt-2 mt-2 border-t border-[#0B0B0C]/15 space-y-1">
+                  <p className="px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#0B0B0C]/50 font-bold">
+                    Navigasi Halaman
+                  </p>
+                  {[
+                    { id: 'keunggulan', label: 'Keunggulan' },
+                    { id: 'cara-kerja', label: 'Cara Kerja' },
+                    { id: 'harga', label: 'Harga' },
+                  ].map((item) => (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        setTimeout(() => {
+                          const el = document.getElementById(item.id);
+                          if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            window.history.replaceState(null, '', `#${item.id}`);
+                          }
+                        }, 150);
+                      }}
+                      className="block px-3 py-2 rounded-sm text-xs font-medium text-[#0B0B0C]/80 hover:bg-white hover:text-[#0B0B0C] transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

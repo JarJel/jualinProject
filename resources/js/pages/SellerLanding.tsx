@@ -171,7 +171,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
   });
 
   return (
-    <div className="font-sans antialiased bg-[#F4F4F0] text-[#0B0B0C] selection:bg-[#5E369C] selection:text-[#FAF7FC] min-h-screen overflow-x-hidden">
+    <div className="font-sans antialiased bg-[#F4F4F0] text-[#0B0B0C] selection:bg-[#5E369C] selection:text-[#FAF7FC] min-h-screen overflow-x-clip">
       {/* 1. TOP SCROLL PROGRESS */}
       <div
         className="fixed top-0 left-0 h-[3px] bg-[#5E369C] z-50 transition-all duration-75"
@@ -239,18 +239,18 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
             </div>
 
             {/* Editorial Stats */}
-            <div className="pt-6 border-t border-[#0B0B0C]/15 grid grid-cols-3 gap-6 max-w-lg">
+            <div className="pt-6 border-t border-[#0B0B0C]/15 grid grid-cols-3 gap-3 sm:gap-6 max-w-lg">
               <div>
-                <p className="font-display font-bold text-2xl sm:text-3xl text-[#0B0B0C]">160+</p>
-                <p className="text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Kampus Bandung</p>
+                <p className="font-display font-bold text-xl sm:text-3xl text-[#0B0B0C]">160+</p>
+                <p className="text-[10px] sm:text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Kampus Bandung</p>
               </div>
               <div>
-                <p className="font-display font-bold text-2xl sm:text-3xl text-[#5E369C]">Rp 1.000</p>
-                <p className="text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Aktivasi Seller</p>
+                <p className="font-display font-bold text-xl sm:text-3xl text-[#5E369C]">Rp 1.000</p>
+                <p className="text-[10px] sm:text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Aktivasi Seller</p>
               </div>
               <div>
-                <p className="font-display font-bold text-2xl sm:text-3xl text-emerald-600">0%</p>
-                <p className="text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Biaya COD</p>
+                <p className="font-display font-bold text-xl sm:text-3xl text-emerald-600">0%</p>
+                <p className="text-[10px] sm:text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Biaya COD</p>
               </div>
             </div>
           </div>
@@ -386,40 +386,64 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 border-t border-l border-white/15">
             {/* Feature 1 */}
-            <div className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors">
+            <motion.div
+              initial={{ opacity: 0, x: -48 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, ease: 'easeOut' }}
+              className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors"
+            >
               <span className="font-mono text-xs text-[#E1BEEF] font-bold">01 / KEAMANAN</span>
               <h3 className="font-display font-bold text-xl mt-4 mb-3 text-white">Verifikasi Mahasiswa</h3>
               <p className="text-sm text-white/65 leading-relaxed">
                 Terbuka untuk email kampus maupun email pribadi (seperti Gmail). Dilengkapi verifikasi KTM atau profil mahasiswa aktif agar lapak aman dan terpercaya.
               </p>
-            </div>
+            </motion.div>
 
             {/* Feature 2 */}
-            <div className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors">
+            <motion.div
+              initial={{ opacity: 0, x: 48 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
+              className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors"
+            >
               <span className="font-mono text-xs text-[#E1BEEF] font-bold">02 / TRANSAKSI</span>
               <h3 className="font-display font-bold text-xl mt-4 mb-3 text-white">Titik COD Kampus</h3>
               <p className="text-sm text-white/65 leading-relaxed">
                 Pilih lokasi temu yang aman dan familiar seperti perpustakaan, kantin fakultas, atau gerbang utama tanpa perlu ongkir.
               </p>
-            </div>
+            </motion.div>
 
             {/* Feature 3 */}
-            <div className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors">
+            <motion.div
+              initial={{ opacity: 0, x: -48 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.2, ease: 'easeOut' }}
+              className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors"
+            >
               <span className="font-mono text-xs text-[#E1BEEF] font-bold">03 / JANGKAUAN</span>
               <h3 className="font-display font-bold text-xl mt-4 mb-3 text-white">Filter Multi-Kampus</h3>
               <p className="text-sm text-white/65 leading-relaxed">
                 Cari barang khusus di kampusmu sendiri, atau perluas pencarian ke kampus lain di kotamu maupun seluruh Indonesia.
               </p>
-            </div>
+            </motion.div>
 
             {/* Feature 4 */}
-            <div className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors">
+            <motion.div
+              initial={{ opacity: 0, x: 48 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.3, ease: 'easeOut' }}
+              className="p-7 sm:p-8 border-r border-b border-white/15 hover:bg-[#141416] transition-colors"
+            >
               <span className="font-mono text-xs text-[#E1BEEF] font-bold">04 / EKONOMI</span>
               <h3 className="font-display font-bold text-xl mt-4 mb-3 text-white">0% Potongan COD</h3>
               <p className="text-sm text-white/65 leading-relaxed">
                 Uang hasil jualan 100% masuk ke kantong mahasiswa. Rekber opsional tersedia untuk transaksi kirim luar kota.
               </p>
-            </div>
+            </motion.div>
           </div>
         </div>
       </motion.section>
@@ -537,29 +561,47 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
           </div>
 
           <div className="grid md:grid-cols-3 gap-10">
-            <div className="border-t-2 border-[#0B0B0C] pt-6 space-y-3">
+            <motion.div
+              initial={{ opacity: 0, x: -48 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, ease: 'easeOut' }}
+              className="border-t-2 border-[#0B0B0C] pt-6 space-y-3"
+            >
               <span className="font-display font-bold text-5xl text-[#0B0B0C]/15 font-mono">01</span>
               <h3 className="font-display font-bold text-xl text-[#0B0B0C]">Daftar Akun Mahasiswa</h3>
               <p className="text-sm text-[#0B0B0C]/70 leading-relaxed">
                 Bisa mendaftar menggunakan email kampus (<code className="font-mono text-xs bg-[#F4F4F0] px-1.5 py-0.5 border border-[#0B0B0C]/10 rounded-sm">.ac.id</code>) atau email pribadi (<code className="font-mono text-xs bg-[#F4F4F0] px-1.5 py-0.5 border border-[#0B0B0C]/10 rounded-sm">@gmail.com</code>) lalu pilih asal kampusmu.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="border-t-2 border-[#0B0B0C] pt-6 space-y-3">
+            <motion.div
+              initial={{ opacity: 0, x: 48 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.12, ease: 'easeOut' }}
+              className="border-t-2 border-[#0B0B0C] pt-6 space-y-3"
+            >
               <span className="font-display font-bold text-5xl text-[#0B0B0C]/15 font-mono">02</span>
               <h3 className="font-display font-bold text-xl text-[#0B0B0C]">Unggah Barang atau Jasa</h3>
               <p className="text-sm text-[#0B0B0C]/70 leading-relaxed">
                 Pasang foto jujur, tentukan harga mahasiswa, dan pilih opsi transaksi: COD di kampus atau kirim ekspedisi.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="border-t-2 border-[#5E369C] pt-6 space-y-3">
+            <motion.div
+              initial={{ opacity: 0, x: -48 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.24, ease: 'easeOut' }}
+              className="border-t-2 border-[#5E369C] pt-6 space-y-3"
+            >
               <span className="font-display font-bold text-5xl text-[#5E369C] font-mono">03</span>
               <h3 className="font-display font-bold text-xl text-[#0B0B0C]">Negosiasi &amp; Transaksi Aman</h3>
               <p className="text-sm text-[#0B0B0C]/70 leading-relaxed">
                 Chat langsung dengan pembeli, janjian di titik temu kampus, atau gunakan fitur pembayaran aman lintas kota.
               </p>
-            </div>
+            </motion.div>
           </div>
         </div>
       </motion.section>

@@ -495,114 +495,28 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, us
   return (
     <div className="min-h-screen bg-[#F4F4F0] text-[#0B0B0C] flex flex-col md:flex-row font-sans selection:bg-[#5E369C] selection:text-[#FAF7FC]">
       
-      {/* 1. SIDEBAR (NEO-BRUTALIST EDITORIAL)                      */}
-      <aside className="w-full md:w-64 md:sticky md:top-0 md:h-screen bg-white border-b md:border-b-0 md:border-r border-[#0B0B0C]/15 flex flex-col justify-between shrink-0 overflow-y-auto">
-        <div>
-          {/* Header Toko */}
-          <div className="p-5 border-b border-[#0B0B0C]/15">
-            <div className="flex items-center gap-2.5">
-              <img 
-                src="/images/logo-baru.png" 
-                alt="Jualin" 
-                className="h-12 w-auto object-contain"
-              />
-              <span className="font-mono text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-sm bg-[#0B0B0C] text-[#E1BEEF]">
-                Seller Hub
-              </span>
-            </div>
+      <DashboardSidebar
+        badgeLabel="Seller Hub"
+        userName={user?.name || 'Seller'}
+        userSubtitle={isSellerActive ? 'Seller Aktif' : 'Menunggu Aktivasi'}
+        avatar={
+          <div className="w-10 h-10 rounded-sm bg-[#0B0B0C] text-[#E1BEEF] font-display font-bold flex items-center justify-center shrink-0">
+            {(user?.name || 'S').charAt(0).toUpperCase()}
           </div>
-
-          {/* User Profile Card */}
-          <div className="p-3.5 mx-4 my-4 rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xs bg-[#0B0B0C] text-[#E1BEEF] flex items-center justify-center font-display font-bold text-sm shrink-0">
-              {user?.name ? user.name.charAt(0).toUpperCase() : 'S'}
-            </div>
-            <div className="min-w-0">
-              <p className="font-display text-xs font-bold text-[#0B0B0C] truncate">{user?.name}</p>
-              <span className="font-mono text-[10px] text-[#0B0B0C]/65 block uppercase">
-                {isSellerActive ? 'Seller Aktif' : isPaymentPending ? 'Menunggu Review' : 'Belum Bayar'}
-              </span>
-            </div>
-          </div>
-
-          {/* Navigasi Sidebar */}
-          <nav className="p-4 space-y-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab('overview')}
-              className={`w-full text-left px-3.5 py-2.5 rounded-sm font-mono text-xs font-bold transition-all flex items-center gap-3 cursor-pointer border ${
-                activeTab === 'overview'
-                  ? 'bg-[#0B0B0C] text-[#E1BEEF] border-[#0B0B0C] shadow-[3px_3px_0px_0px_#5E369C]'
-                  : 'bg-white text-[#0B0B0C]/75 border-transparent hover:border-[#0B0B0C]/20 hover:bg-[#F4F4F0] hover:text-[#0B0B0C]'
-              }`}
-            >
-              <BarChart01 className={`w-4 h-4 shrink-0 ${activeTab === 'overview' ? 'text-[#E1BEEF]' : 'text-[#0B0B0C]/60'}`} />
-              <span>Ringkasan</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('products')}
-              className={`w-full text-left px-3.5 py-2.5 rounded-sm font-mono text-xs font-bold transition-all flex items-center gap-3 cursor-pointer border ${
-                activeTab === 'products'
-                  ? 'bg-[#0B0B0C] text-[#E1BEEF] border-[#0B0B0C] shadow-[3px_3px_0px_0px_#5E369C]'
-                  : 'bg-white text-[#0B0B0C]/75 border-transparent hover:border-[#0B0B0C]/20 hover:bg-[#F4F4F0] hover:text-[#0B0B0C]'
-              }`}
-            >
-              <Package className={`w-4 h-4 shrink-0 ${activeTab === 'products' ? 'text-[#E1BEEF]' : 'text-[#0B0B0C]/60'}`} />
-              <span>Katalog Produk</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('payment-status')}
-              className={`w-full text-left px-3.5 py-2.5 rounded-sm font-mono text-xs font-bold transition-all flex items-center gap-3 cursor-pointer border ${
-                activeTab === 'payment-status'
-                  ? 'bg-[#0B0B0C] text-[#E1BEEF] border-[#0B0B0C] shadow-[3px_3px_0px_0px_#5E369C]'
-                  : 'bg-white text-[#0B0B0C]/75 border-transparent hover:border-[#0B0B0C]/20 hover:bg-[#F4F4F0] hover:text-[#0B0B0C]'
-              }`}
-            >
-              <CreditCard01 className={`w-4 h-4 shrink-0 ${activeTab === 'payment-status' ? 'text-[#E1BEEF]' : 'text-[#0B0B0C]/60'}`} />
-              <span>Status Pembayaran</span>
-            </button>
-
-            <div className="pt-2 my-2 border-t border-[#0B0B0C]/15" />
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('settings')}
-              className={`w-full text-left px-3.5 py-2.5 rounded-sm font-mono text-xs font-bold transition-all flex items-center gap-3 cursor-pointer border ${
-                activeTab === 'settings'
-                  ? 'bg-[#0B0B0C] text-[#E1BEEF] border-[#0B0B0C] shadow-[3px_3px_0px_0px_#5E369C]'
-                  : 'bg-white text-[#0B0B0C]/75 border-transparent hover:border-[#0B0B0C]/20 hover:bg-[#F4F4F0] hover:text-[#0B0B0C]'
-              }`}
-            >
-              <Settings01 className={`w-4 h-4 shrink-0 ${activeTab === 'settings' ? 'text-[#E1BEEF]' : 'text-[#0B0B0C]/60'}`} />
-              <span>Pengaturan Profil</span>
-            </button>
-          </nav>
-        </div>
-
-        {/* Footer Sidebar */}
-        <div className="p-4 border-t border-[#0B0B0C]/15 space-y-1.5">
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            className="w-full text-left px-3.5 py-2.5 rounded-sm font-mono text-xs font-semibold text-[#0B0B0C]/75 hover:bg-[#F4F4F0] hover:text-[#0B0B0C] flex items-center gap-2.5 transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4 text-[#0B0B0C]/60" />
-            <span>Marketplace Pembeli</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full text-left px-3.5 py-2.5 rounded-sm font-mono text-xs font-semibold text-[#E11D48] hover:bg-rose-50 flex items-center gap-2.5 transition-colors cursor-pointer"
-          >
-            <LogOut01 className="w-4 h-4 text-[#E11D48]" />
-            <span>Keluar Akun</span>
-          </button>
-        </div>
-      </aside>
+        }
+        navItems={[
+          { id: 'overview', label: 'Ringkasan', icon: BarChart01 },
+          { id: 'products', label: 'Katalog Produk', icon: Package },
+          { id: 'payment-status', label: 'Status Pembayaran', icon: CreditCard01 },
+          { id: 'settings', label: 'Pengaturan Profil', icon: Settings01, dividerBefore: true },
+        ]}
+        activeTab={activeTab}
+        onTabChange={(tabId) => setActiveTab(tabId as TabType)}
+        backLabel="Marketplace Pembeli"
+        onBack={() => onNavigate('/')}
+        logoutLabel="Keluar Akun"
+        onLogout={handleLogout}
+      />
 
       {/* ========================================================= */}
       {/* 2. AREA KONTEN DASHBOARD                                  */}

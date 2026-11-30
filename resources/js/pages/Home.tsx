@@ -339,7 +339,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="shrink-0 flex items-center justify-center">
+            <div className="hidden md:flex shrink-0 items-center justify-center">
               <img
                 src="/images/ilustration.webp"
                 alt="Ilustrasi Jualin"
@@ -638,7 +638,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
             {/* Loading Skeleton / Empty State / Products Grid */}
             {loading && products.length === 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <div key={n} className="bg-white rounded-sm border border-[#0B0B0C]/20 p-4 animate-pulse space-y-3">
                     <div className="w-full h-48 bg-[#F4F4F0] rounded-xs"></div>
@@ -668,7 +668,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {products.map((item) => (
                   <article
                     key={item.id}
@@ -690,53 +690,55 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                           </div>
                         )}
 
-                        {/* Badges: Tipe Listing & Kondisi */}
-                        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-                          <span className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-xs flex items-center gap-1 ${
-                            item.listing_type === 'product'
-                              ? 'bg-[#0B0B0C] text-[#FAF7FC]'
-                              : 'bg-[#5E369C] text-[#FAF7FC]'
-                          }`}>
-                            {item.listing_type === 'product' ? <Package className="w-3 h-3" /> : <Tag01 className="w-3 h-3" />}
-                            {item.listing_type === 'product' ? 'Barang' : 'Jasa'}
-                          </span>
-
-                          {item.listing_type === 'product' && item.condition && (
-                            <span className="text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-xs bg-white text-[#0B0B0C] border border-[#0B0B0C]/20 shadow-xs">
-                              {item.condition === 'new' ? 'Baru' : 'Bekas'}
+                        {/* Badges: Tipe Listing, Kondisi & Verified */}
+                        <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-1">
+                          <div className="flex flex-wrap gap-1">
+                            <span className={`text-[8px] sm:text-[10px] font-mono uppercase font-bold px-1.5 sm:px-2 py-0.5 rounded-xs flex items-center gap-1 ${
+                              item.listing_type === 'product'
+                                ? 'bg-[#0B0B0C] text-[#FAF7FC]'
+                                : 'bg-[#5E369C] text-[#FAF7FC]'
+                            }`}>
+                              {item.listing_type === 'product' ? <Package className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> : <Tag01 className="w-2.5 h-2.5 sm:w-3 sm:h-3" />}
+                              {item.listing_type === 'product' ? 'Barang' : 'Jasa'}
                             </span>
-                          )}
-                        </div>
 
-                        {/* Badge Verified Mahasiswa */}
-                        <div className="absolute top-2.5 right-2.5">
-                          <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase font-bold px-2 py-0.5 rounded-xs bg-white text-[#0B0B0C] border border-[#0B0B0C]/25 shadow-xs">
-                            <CheckCircle className="w-3 h-3 text-emerald-600 shrink-0" />
-                            <span>Verified</span>
+                            {item.listing_type === 'product' && item.condition && (
+                              <span className="text-[8px] sm:text-[10px] font-mono uppercase font-semibold px-1.5 sm:px-2 py-0.5 rounded-xs bg-white text-[#0B0B0C] border border-[#0B0B0C]/20 shadow-xs">
+                                {item.condition === 'new' ? 'Baru' : 'Bekas'}
+                              </span>
+                            )}
+                          </div>
+
+                          <span
+                            title="Mahasiswa Terverifikasi"
+                            className="inline-flex items-center gap-1 text-[8px] sm:text-[9px] font-mono uppercase font-bold px-1.5 sm:px-2 py-0.5 rounded-xs bg-white text-[#0B0B0C] border border-[#0B0B0C]/25 shadow-xs shrink-0"
+                          >
+                            <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600 shrink-0" />
+                            <span className="hidden sm:inline">Verified</span>
                           </span>
                         </div>
                       </div>
 
                       {/* Content Detail */}
-                      <div className="p-4 space-y-2">
-                        <div className="flex items-center justify-between text-[10px] font-mono font-bold text-[#0B0B0C]/60 uppercase tracking-wider">
-                          <span>{item.category?.name || 'Umum'}</span>
-                          <span className="truncate max-w-[120px] text-right flex items-center gap-1 text-[#0B0B0C]/70">
-                            <MarkerPin01 className="w-3 h-3 shrink-0 text-[#0B0B0C]/50" />
-                            {item.seller?.profile?.city || item.location || 'Indonesia'}
+                      <div className="p-3 sm:p-4 space-y-1.5 sm:space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-[9px] sm:text-[10px] font-mono font-bold text-[#0B0B0C]/60 uppercase tracking-wider">
+                          <span className="truncate min-w-0">{item.category?.name || 'Umum'}</span>
+                          <span className="truncate min-w-0 max-w-[90px] sm:max-w-[120px] text-right flex items-center gap-1 text-[#0B0B0C]/70 shrink-0">
+                            <MarkerPin01 className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0 text-[#0B0B0C]/50" />
+                            <span className="truncate">{item.seller?.profile?.city || item.location || 'Indonesia'}</span>
                           </span>
                         </div>
 
-                        <h3 className="font-display font-bold text-base leading-snug text-[#0B0B0C] line-clamp-1 group-hover:text-[#5E369C] transition-colors">
+                        <h3 className="font-display font-bold text-sm sm:text-base leading-snug text-[#0B0B0C] truncate group-hover:text-[#5E369C] transition-colors">
                           {item.name}
                         </h3>
 
-                        <p className="text-xs text-[#0B0B0C]/70 line-clamp-2 leading-relaxed">
+                        <p className="text-[11px] sm:text-xs text-[#0B0B0C]/70 line-clamp-1 sm:line-clamp-2 leading-relaxed">
                           {item.description}
                         </p>
 
-                        <div className="pt-2">
-                          <div className="font-mono font-bold text-base text-[#0B0B0C]">
+                        <div className="pt-1 sm:pt-2">
+                          <div className="font-mono font-bold text-sm sm:text-base text-[#0B0B0C] truncate">
                             Rp {Number(item.price).toLocaleString('id-ID')}
                             {item.listing_type === 'service' && item.service_duration && (
                               <span className="text-[10px] font-normal text-[#0B0B0C]/60"> / {item.service_duration}</span>
@@ -750,17 +752,17 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                     </div>
 
                     {/* Card Footer: Penjual & Tombol Chat WA */}
-                    <div className="p-4 pt-3 border-t border-[#0B0B0C]/10 bg-[#F4F4F0]/60 flex items-center justify-between gap-3">
-                      <div className="overflow-hidden">
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-semibold text-[#0B0B0C] truncate">{item.seller?.name || 'Mahasiswa'}</p>
+                    <div className="p-3 sm:p-4 pt-2.5 sm:pt-3 border-t border-[#0B0B0C]/10 bg-[#F4F4F0]/60 flex items-center justify-between gap-2">
+                      <div className="overflow-hidden min-w-0">
+                        <div className="flex items-center gap-1">
+                          <p className="text-[11px] sm:text-xs font-semibold text-[#0B0B0C] truncate">{item.seller?.name || 'Mahasiswa'}</p>
                           <span title="Mahasiswa Terverifikasi" className="inline-flex shrink-0">
-                            <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                            <CheckCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600" />
                           </span>
                         </div>
-                        <p className="text-[10px] font-mono text-[#0B0B0C]/60 truncate flex items-center gap-1 mt-0.5">
-                          <Building01 className="w-3 h-3 text-[#0B0B0C]/40 shrink-0" />
-                          {item.seller?.profile?.university?.name || 'Mahasiswa Terverifikasi'}
+                        <p className="text-[9px] sm:text-[10px] font-mono text-[#0B0B0C]/60 flex items-center gap-1 mt-0.5 min-w-0">
+                          <Building01 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#0B0B0C]/40 shrink-0" />
+                          <span className="truncate">{item.seller?.profile?.university?.name || 'Mahasiswa Terverifikasi'}</span>
                         </p>
                       </div>
 
@@ -770,9 +772,11 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                           e.stopPropagation();
                           handleChatWhatsApp(item);
                         }}
-                        className="shrink-0 text-xs font-mono uppercase font-bold px-3 py-1.5 bg-[#0B0B0C] text-[#E1BEEF] hover:bg-[#5E369C] hover:text-white rounded-sm border border-[#0B0B0C] transition-colors flex items-center gap-1 cursor-pointer"
+                        className="shrink-0 text-[10px] sm:text-xs font-mono uppercase font-bold px-2 sm:px-3 py-1 sm:py-1.5 bg-[#0B0B0C] text-[#E1BEEF] hover:bg-[#5E369C] hover:text-white rounded-sm border border-[#0B0B0C] transition-colors flex items-center gap-1 cursor-pointer"
                       >
-                        <MessageCircle01 className="w-3.5 h-3.5 mr-0.5" /> Chat WA
+                        <MessageCircle01 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                        <span className="hidden sm:inline">Chat WA</span>
+                        <span className="sm:hidden">WA</span>
                       </button>
                     </div>
                   </article>
@@ -782,7 +786,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
             {/* SKELETON LOADING KETIKA SCROLL MENTOK KE BAWAH (LOAD MORE) */}
             {loadingMore && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 pt-2">
                 {[1, 2, 3].map((n) => (
                   <div key={n} className="bg-white rounded-sm border border-[#0B0B0C]/20 p-4 animate-pulse space-y-3">
                     <div className="w-full h-44 bg-[#F4F4F0] rounded-xs"></div>
