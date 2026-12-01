@@ -11,6 +11,8 @@ interface SearchableComboboxProps {
   onChange: (value: string) => void;
   options: ComboboxOption[];
   placeholder?: string;
+  searchPlaceholder?: string;
+  emptyOptionLabel?: string;
   allowCustom?: boolean;
   className?: string;
 }
@@ -20,6 +22,8 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
   onChange,
   options,
   placeholder = 'Pilih Kampus...',
+  searchPlaceholder = 'Cari atau ketik nama kampus...',
+  emptyOptionLabel = 'Semua Universitas',
   allowCustom = true,
   className = '',
 }) => {
@@ -121,7 +125,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
                     }
                   }
                 }}
-                placeholder="Cari atau ketik nama kampus..."
+                placeholder={searchPlaceholder}
                 autoFocus
                 className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#0B0B0C]/30 rounded-sm text-xs font-medium text-[#0B0B0C] focus:outline-none focus:border-[#0B0B0C]"
               />
@@ -139,7 +143,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
                   !value ? 'bg-[#0B0B0C] text-[#E1BEEF]' : 'text-[#0B0B0C]/75 hover:bg-[#F4F4F0] hover:text-[#0B0B0C]'
                 }`}
               >
-                <span>Semua Universitas</span>
+                <span>{emptyOptionLabel}</span>
                 {!value && <Check className="w-3.5 h-3.5 text-[#E1BEEF]" />}
               </button>
             )}

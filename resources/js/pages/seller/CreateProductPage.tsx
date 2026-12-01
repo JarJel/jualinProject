@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../../api/client';
 import { Category } from '../../types';
 import { compressImageToWebp } from '../../utils/imageCompression';
+import { SearchableCombobox } from '../../components/ui/SearchableCombobox';
 
 interface CreateProductPageProps {
   onNavigate: (path: string) => void;
@@ -176,21 +177,18 @@ export const CreateProductPage: React.FC<CreateProductPageProps> = ({ onNavigate
             <label className="block font-mono text-xs uppercase tracking-wider text-[#0B0B0C]/75 mb-1.5 font-semibold">
               Kategori *
             </label>
-            <select
+            <SearchableCombobox
               value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              required
-              className="w-full h-11 px-3.5 bg-[#F4F4F0] border border-[#0B0B0C]/30 rounded-sm text-sm focus:outline-none focus:border-[#0B0B0C]"
-            >
-              <option value="" disabled>
-                Pilih kategori...
-              </option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+              onChange={setCategoryId}
+              options={categories.map((cat) => ({
+                value: String(cat.id),
+                label: cat.name,
+              }))}
+              placeholder="Cari atau ketik kategori baru..."
+              searchPlaceholder="Cari atau ketik kategori baru..."
+              emptyOptionLabel="Pilih Kategori..."
+              allowCustom
+            />
           </div>
 
           <div>

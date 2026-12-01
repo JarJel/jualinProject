@@ -53,6 +53,7 @@ export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname || '/');
   // Inisialisasi awal user dari localStorage agar tidak flash/hilang saat refresh
   const [currentUser, setCurrentUser] = useState<User | null>(() => api.getUser());
+  const [isAuthChecking, setIsAuthChecking] = useState<boolean>(() => Boolean(api.getToken()));
   const [globalSnackbar, setGlobalSnackbar] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
@@ -99,6 +100,8 @@ export default function App() {
         setCurrentUser(null);
       }
       // Jika error network atau HTTP 500 lainnya, pertahankan state user dari cache lokal agar icon profile tidak hilang
+    } finally {
+      setIsAuthChecking(false);
     }
   };
 
@@ -128,11 +131,93 @@ export default function App() {
     }
   };
 
+  const hasRole = (roleName: string) =>
+    Boolean(currentUser?.roles?.some((r) => r.name === roleName));
+
+  const renderAccessDenied = () => (
+    <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center px-4 py-12">
+      <div className="max-w-md w-full bg-white border border-gray-200 rounded-2xl shadow-sm p-8 text-center">
+        <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-red-50 border border-red-100 flex items-center justify-center">
+          <span className="text-2xl font-bold text-red-600">403</span>
+        </div>
+        <h1 className="text-xl font-bold text-gray-900 mb-2">Akses Ditolak</h1>
+        <p className="text-sm text-gray-600 mb-6 leading-relaxed">
+          Maaf, Anda tidak memiliki izin untuk mengakses halaman Dashboard Superadmin.
+          Halaman ini hanya tersedia untuk administrator yang berwenang.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition-colors cursor-pointer"
+          >
+            Kembali ke Beranda
+          </button>
+          {!currentUser && (
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+              Masuk
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   const renderContent = () => {
     const cleanPath = currentPath.split('?')[0];
     if (cleanPath === '/toko' || cleanPath.startsWith('/toko/')) {
       return <SellerStorefrontPage onNavigate={navigate} />;
     }
+
+    const protectedAuthRoutes = ['/profile', '/history', '/verification', '/seller/payment'];
+    const sellerRoutes = ['/seller/dashboard', '/seller/products/create', '/seller/products/edit'];
+
+    if (
+      isAuthChecking &&
+      (cleanPath === '/admin/dashboard' ||
+        protectedAuthRoutes.includes(cleanPath) ||
+        sellerRoutes.includes(cleanPath))
+    ) {
+      return (
+        <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center">
+          <div className="w-8 h-8 border-2 border-gray-900 border-t-transparent rounded-full animate-spin" />
+        </div>
+      );
+    }
+
+    if (cleanPath === '/admin/dashboard') {
+      if (!currentUser || !hasRole('superadmin')) {
+        return renderAccessDenied();
+      }
+    }
+
+    if (protectedAuthRoutes.includes(cleanPath) && !currentUser) {
+      return (
+        <Login
+          onNavigate={navigate}
+          onLoginSuccess={(user) => handleUserUpdate(user)}
+        />
+      );
+    }
+
+    if (sellerRoutes.includes(cleanPath)) {
+      if (!currentUser) {
+        return (
+          <Login
+            onNavigate={navigate}
+            onLoginSuccess={(user) => handleUserUpdate(user)}
+          />
+        );
+      }
+      if (!hasRole('seller') && !hasRole('superadmin')) {
+        return <SellerLanding onNavigate={navigate} />;
+      }
+    }
+
     switch (cleanPath) {
       case '/login':
         return (

@@ -108,7 +108,6 @@ export const Register: React.FC<AuthProps> = ({ onNavigate }) => {
       >
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#0B0B0C] text-[#E1BEEF] font-mono text-[11px] uppercase tracking-wider rounded-sm mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#5E369C]"></span>
             <span>Registrasi Mahasiswa</span>
           </div>
           <h1 className="font-display font-bold text-3xl text-[#0B0B0C] tracking-tight">

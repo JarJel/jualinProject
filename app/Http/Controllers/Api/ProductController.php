@@ -268,7 +268,7 @@ class ProductController extends Controller
         }
 
         $validated = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
+            'category_id' => ['required'],
             'listing_type' => ['required', 'in:product,service'],
             'name' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string', 'min:10'],
@@ -303,6 +303,24 @@ class ProductController extends Controller
                 ], 422);
             }
         }
+
+        if (is_numeric($validated['category_id'])) {
+            $category = Category::findOrFail((int) $validated['category_id']);
+            $resolvedCategoryId = $category->id;
+        } else {
+            $cleanCategoryName = trim((string) $validated['category_id']);
+            $category = Category::firstOrCreate(
+                ['slug' => Str::slug($cleanCategoryName)],
+                [
+                    'name' => $cleanCategoryName,
+                    'listing_type' => $validated['listing_type'],
+                    'status' => 'active',
+                ]
+            );
+            $resolvedCategoryId = $category->id;
+        }
+
+        $validated['category_id'] = $resolvedCategoryId;
 
         return DB::transaction(function () use ($validated, $request, $user) {
             $baseSlug = Str::slug($validated['name']);

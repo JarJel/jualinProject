@@ -31,63 +31,47 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): JsonResponse
     {
         $validated = $request->validated();
+        $universityId = $this->resolveUniversityId($validated);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'email_type' => 'personal', // Fleksibel untuk semua email
-            'password' => $validated['password'],
-            'status' => 'active',
-            'email_verified_at' => null, // Wajib diverifikasi via OTP
-        ]);
+        $existingUser = User::where('email', $validated['email'])->first();
 
-        // Tentukan University ID (Bisa berupa ID database atau nama custom baru)
-        $universityId = null;
-        if (!empty($validated['university_id'])) {
-            if (is_numeric($validated['university_id'])) {
-                $universityId = (int) $validated['university_id'];
-            } else {
-                // Jika input berupa nama string custom
-                $cleanUniName = trim($validated['university_id']);
-                $slug = Str::slug($cleanUniName);
-                $uni = \App\Models\University::firstOrCreate(
-                    ['slug' => $slug],
-                    [
-                        'name' => $cleanUniName,
-                        'email_domains' => [],
-                        'city' => 'Bandung',
-                        'province' => 'Jawa Barat',
-                        'status' => 'active',
-                    ]
-                );
-                $universityId = $uni->id;
-            }
-        } elseif (!empty($validated['custom_university'])) {
-            $cleanUniName = trim($validated['custom_university']);
-            $slug = Str::slug($cleanUniName);
-            $uni = \App\Models\University::firstOrCreate(
-                ['slug' => $slug],
+        if ($existingUser && is_null($existingUser->email_verified_at)) {
+            $existingUser->update([
+                'name' => $validated['name'],
+                'password' => $validated['password'],
+                'status' => 'active',
+            ]);
+
+            UserProfile::updateOrCreate(
+                ['user_id' => $existingUser->id],
                 [
-                    'name' => $cleanUniName,
-                    'email_domains' => [],
-                    'city' => 'Bandung',
-                    'province' => 'Jawa Barat',
-                    'status' => 'active',
+                    'university_id' => $universityId,
+                    'student_number' => $validated['student_number'] ?? null,
                 ]
             );
-            $universityId = $uni->id;
+
+            $studentRole = Role::firstOrCreate(['name' => 'student'], ['description' => 'Mahasiswa']);
+            $existingUser->roles()->syncWithoutDetaching([$studentRole->id]);
+            $user = $existingUser;
+        } else {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'email_type' => 'personal', // Fleksibel untuk semua email
+                'password' => $validated['password'],
+                'status' => 'active',
+                'email_verified_at' => null, // Wajib diverifikasi via OTP
+            ]);
+
+            UserProfile::create([
+                'user_id' => $user->id,
+                'university_id' => $universityId,
+                'student_number' => $validated['student_number'] ?? null,
+            ]);
+
+            $studentRole = Role::firstOrCreate(['name' => 'student'], ['description' => 'Mahasiswa']);
+            $user->roles()->attach($studentRole->id);
         }
-
-        // Buat Profil Mahasiswa
-        UserProfile::create([
-            'user_id' => $user->id,
-            'university_id' => $universityId,
-            'student_number' => $validated['student_number'] ?? null,
-        ]);
-
-        // Berikan role 'student'
-        $studentRole = Role::firstOrCreate(['name' => 'student'], ['description' => 'Mahasiswa']);
-        $user->roles()->attach($studentRole->id);
 
         // Generate 6-Digit OTP Verifikasi Email (Masa berlaku 10 menit)
         $otp = (string) random_int(100000, 999999);
@@ -118,6 +102,38 @@ class AuthController extends Controller
             'token_type' => 'Bearer',
             'user' => $user->load('profile.university', 'roles'),
         ], 201);
+    }
+
+    /**
+     * Resolve ID universitas dari ID database atau nama custom baru.
+     */
+    private function resolveUniversityId(array $validated): ?int
+    {
+        $rawUni = !empty($validated['university_id'])
+            ? $validated['university_id']
+            : ($validated['custom_university'] ?? null);
+
+        if (empty($rawUni)) {
+            return null;
+        }
+
+        if (is_numeric($rawUni)) {
+            return (int) $rawUni;
+        }
+
+        $cleanUniName = trim((string) $rawUni);
+        $uni = \App\Models\University::firstOrCreate(
+            ['slug' => Str::slug($cleanUniName)],
+            [
+                'name' => $cleanUniName,
+                'email_domains' => [],
+                'city' => 'Bandung',
+                'province' => 'Jawa Barat',
+                'status' => 'active',
+            ]
+        );
+
+        return $uni->id;
     }
 
     /**
