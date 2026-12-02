@@ -129,6 +129,12 @@ export const OtpVerification: React.FC<OtpVerificationProps> = ({ onNavigate, on
           </div>
         )}
 
+        <div className="mb-5 p-3.5 rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/15 text-xs text-[#0B0B0C]/80 leading-relaxed">
+          <span className="font-semibold text-[#0B0B0C]">Catatan:</span> Jika email kode OTP belum muncul di{' '}
+          <span className="font-semibold">Kotak Masuk / All Inbox</span>, silakan periksa folder{' '}
+          <span className="font-semibold text-[#5E369C]">Spam</span> atau <span className="font-semibold text-[#5E369C]">Junk</span> pada email Anda.
+        </div>
+
         <form onSubmit={handleVerifyOtp} className="space-y-5">
           <div>
             <label className="block font-mono text-xs uppercase tracking-wider text-[#0B0B0C]/75 mb-2 font-semibold">

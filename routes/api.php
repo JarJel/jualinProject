@@ -35,6 +35,27 @@ Route::post('/products/{id}/track-view', [ProductController::class, 'trackView']
 Route::post('/products/{id}/track-wa-click', [ProductController::class, 'trackWaClick']);
 Route::get('/sellers/{id}/storefront', [ProductController::class, 'getSellerStorefront']);
 
+// Visitor tracking publik (deduplikasi harian per device/IP)
+Route::post('/track-visit', function (\Illuminate\Http\Request $request) {
+    $today = now()->toDateString();
+    $ipHash = hash('sha256', ($request->ip() ?? '0.0.0.0') . '|' . substr((string) $request->userAgent(), 0, 200));
+    $userId = optional($request->user('sanctum'))->id;
+
+    $visit = \App\Models\SiteVisit::firstOrCreate(
+        ['visit_date' => $today, 'ip_hash' => $ipHash],
+        ['user_id' => $userId, 'hits' => 1]
+    );
+
+    if (!$visit->wasRecentlyCreated) {
+        $visit->increment('hits');
+        if ($userId && !$visit->user_id) {
+            $visit->update(['user_id' => $userId]);
+        }
+    }
+
+    return response()->json(['status' => 'ok']);
+})->middleware('throttle:60,1');
+
 // =========================================================================
 // 2. PROTECTED ROUTES (Otentikasi Bearer Token)
 // =========================================================================

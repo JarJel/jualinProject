@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\RegistrationPayment;
 use App\Models\Role;
+use App\Models\SiteVisit;
 use App\Models\University;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -43,6 +44,15 @@ class AdminDashboardController extends Controller
         $physicalProductsCount = Product::where('listing_type', 'product')->count();
         $servicesCount = Product::where('listing_type', 'service')->count();
 
+        // Statistik pengunjung website
+        $today = now()->toDateString();
+        $todayVisitors = SiteVisit::where('visit_date', $today)->count();
+        $todayHits = (int) SiteVisit::where('visit_date', $today)->sum('hits');
+        $monthlyVisitors = SiteVisit::whereYear('visit_date', now()->year)
+            ->whereMonth('visit_date', now()->month)
+            ->count();
+        $totalVisitors = SiteVisit::count();
+
         // Distribusi Pengguna Per Universitas
         $universityDistribution = University::withCount(['userProfiles as students_count' => function ($q) {
             $q->whereHas('user');
@@ -77,6 +87,10 @@ class AdminDashboardController extends Controller
                 'sold_products' => $soldProducts,
                 'physical_products_count' => $physicalProductsCount,
                 'services_count' => $servicesCount,
+                'today_visitors' => $todayVisitors,
+                'today_hits' => $todayHits,
+                'monthly_visitors' => $monthlyVisitors,
+                'total_visitors' => $totalVisitors,
             ],
             'university_distribution' => $universityDistribution,
             'recent_user_growth' => $recentDays,

@@ -17,6 +17,10 @@ export interface AnalyticsData {
     sold_products: number;
     physical_products_count: number;
     services_count: number;
+    today_visitors?: number;
+    today_hits?: number;
+    monthly_visitors?: number;
+    total_visitors?: number;
   };
   university_distribution: Array<{
     id: number;
@@ -75,8 +79,17 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ analytics, loading, 
         </div>
       ) : (
         <>
-          {/* Grid 4 Kartu Metrik Utama */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+          {/* Grid Kartu Metrik Utama */}
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-5">
+            <div className="p-6 bg-white rounded-sm border border-[#0B0B0C]/25 shadow-[4px_4px_0px_0px_#5E369C]">
+              <span className="font-mono text-[11px] font-bold uppercase text-[#0B0B0C]/60 block mb-2">Pengunjung Hari Ini</span>
+              <span className="font-display text-3xl font-bold text-[#5E369C]">
+                {analytics.metrics.today_visitors ?? 0}
+              </span>
+              <span className="font-mono text-[11px] text-[#0B0B0C]/60 block mt-2">
+                {analytics.metrics.monthly_visitors ?? 0} bulan ini • {analytics.metrics.total_visitors ?? 0} total
+              </span>
+            </div>
             <div className="p-6 bg-white rounded-sm border border-[#0B0B0C]/25 shadow-[4px_4px_0px_0px_#0B0B0C]">
               <span className="font-mono text-[11px] font-bold uppercase text-[#0B0B0C]/60 block mb-2">Total Mahasiswa</span>
               <span className="font-display text-3xl font-bold text-[#0B0B0C]">{analytics.metrics.total_users}</span>

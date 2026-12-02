@@ -112,6 +112,7 @@ export default function App() {
 
   useEffect(() => {
     checkAuth();
+    api.post('/track-visit', {}).catch(() => {});
 
     const handlePopState = () => {
       setCurrentPath(window.location.pathname);
