@@ -134,7 +134,7 @@ export const PaymentStatusTab: React.FC<PaymentStatusTabProps> = ({
             </div>
           </div>
         </div>
-      ) : (
+      ) : !sellerStatus?.is_seller && sellerStatus?.seller_account?.status !== 'active' ? (
         <div className="bg-white p-8 rounded-sm border border-[#0B0B0C]/25 text-center">
           <p className="font-mono text-xs text-[#0B0B0C]/65 mb-4">Anda belum mengunggah bukti pembayaran QRIS.</p>
           <button
@@ -145,7 +145,7 @@ export const PaymentStatusTab: React.FC<PaymentStatusTabProps> = ({
             Buka Halaman Pembayaran QRIS &rarr;
           </button>
         </div>
-      )}
+      ) : null}
 
       {/* Opsi Upgrade Paket Kapasitas */}
       <div className="space-y-4">
