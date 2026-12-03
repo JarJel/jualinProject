@@ -336,7 +336,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate('/activation')}
                   className="px-5 py-2.5 bg-[#0B0B0C] text-[#E1BEEF] font-semibold text-xs sm:text-sm rounded-sm hover:bg-[#5E369C] hover:text-white border border-[#0B0B0C] transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  Mulai Jualan (Aktivasi Rp 1.000)
+                  Mulai Jualan Gratis
                   <span>&rarr;</span>
                 </button>
               </div>

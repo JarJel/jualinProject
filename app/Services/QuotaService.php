@@ -4,14 +4,71 @@ namespace App\Services;
 
 use App\Models\BoostTransaction;
 use App\Models\Product;
+use App\Models\Role;
 use App\Models\SellerAccount;
 use App\Models\SellerEntitlement;
 use App\Models\SellerPlan;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class QuotaService
 {
+    /**
+     * Aktifkan akun seller paket Starter gratis (kuota default 5 listing) untuk user non-admin.
+     */
+    public function activateFreeStarter(User $user): ?SellerAccount
+    {
+        if ($user->roles()->whereIn('name', ['superadmin', 'admin'])->exists()) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($user) {
+            $sellerRole = Role::firstOrCreate(
+                ['name' => 'seller'],
+                ['description' => 'Penjual Mahasiswa Terverifikasi']
+            );
+            $user->roles()->syncWithoutDetaching([$sellerRole->id]);
+
+            $starterPlan = SellerPlan::where('slug', 'starter')->first();
+            $starterQuota = (int) ($starterPlan?->listing_quota ?? 5);
+
+            /** @var SellerAccount $sellerAccount */
+            $sellerAccount = SellerAccount::firstOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'status' => 'active',
+                    'listing_quota' => $starterQuota,
+                    'total_quota_purchased' => $starterQuota,
+                    'activated_at' => now(),
+                ]
+            );
+
+            if ($sellerAccount->status === 'pending' || (int) $sellerAccount->listing_quota < $starterQuota) {
+                $sellerAccount->update([
+                    'status' => $sellerAccount->status === 'suspended' ? 'suspended' : 'active',
+                    'listing_quota' => max((int) $sellerAccount->listing_quota, $starterQuota),
+                    'total_quota_purchased' => max((int) $sellerAccount->total_quota_purchased, $starterQuota),
+                    'activated_at' => $sellerAccount->activated_at ?? now(),
+                ]);
+            }
+
+            if ($starterPlan && !$sellerAccount->entitlements()->exists()) {
+                SellerEntitlement::create([
+                    'seller_id' => $sellerAccount->id,
+                    'seller_plan_id' => $starterPlan->id,
+                    'payment_id' => null,
+                    'previous_quota' => 0,
+                    'granted_quota' => $starterQuota,
+                    'purchased_amount' => 0,
+                    'granted_at' => now(),
+                ]);
+            }
+
+            return $sellerAccount->fresh();
+        });
+    }
+
     /**
      * Ringkasan kuota listing seller saat ini.
      */
@@ -23,7 +80,7 @@ class QuotaService
         }
 
         if ($seller->status === 'active') {
-            return (int) (SellerPlan::where('slug', 'starter')->value('listing_quota') ?? 10);
+            return (int) (SellerPlan::where('slug', 'starter')->value('listing_quota') ?? 5);
         }
 
         return 0;
@@ -72,11 +129,6 @@ class QuotaService
         $highestPaidPlanPrice = (int) $seller->entitlements()
             ->join('seller_plans', 'seller_entitlements.seller_plan_id', '=', 'seller_plans.id')
             ->max('seller_plans.price');
-
-        if ($highestPaidPlanPrice <= 0 && $seller->status === 'active') {
-            // Seller aktif awal (Starter) dianggap sudah membayar Rp 1.000
-            $highestPaidPlanPrice = 1000;
-        }
 
         return max(0, (int) $targetPlan->price - $highestPaidPlanPrice);
     }

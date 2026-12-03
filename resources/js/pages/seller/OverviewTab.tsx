@@ -65,8 +65,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               </p>
               <p className="opacity-85">
                 {isPaymentPending
-                  ? 'Tim admin sedang memeriksa mutasi transfer Rp 1.000 Anda. Setelah divalidasi, produk Anda akan langsung tayang di katalog publik.'
-                  : 'Selesaikan scan pembayaran simbolis Rp 1.000 untuk memverifikasi akun toko Anda.'}
+                  ? 'Tim admin sedang memeriksa mutasi transfer QRIS Anda. Setelah divalidasi, kapasitas/fitur baru Anda akan langsung aktif.'
+                  : 'Aktifkan paket Starter gratis atau selesaikan verifikasi akun toko Anda.'}
               </p>
             </div>
             <button

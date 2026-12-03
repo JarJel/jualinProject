@@ -74,10 +74,10 @@ export const PaymentStatusTab: React.FC<PaymentStatusTabProps> = ({
             Kuota Listing Aktif
           </span>
           <span className="font-display text-2xl font-bold text-[#0B0B0C]">
-            {quotaInfo ? `${quotaInfo.active_count} / ${quotaInfo.listing_quota}` : '0 / 10'}
+            {quotaInfo ? `${quotaInfo.active_count} / ${quotaInfo.listing_quota}` : '0 / 5'}
           </span>
           <span className="font-mono text-[11px] text-[#0B0B0C]/60 block mt-1">
-            {quotaInfo ? `Sisa ${quotaInfo.remaining_quota} slot` : 'Kapasitas Starter (10)'}
+            {quotaInfo ? `Sisa ${quotaInfo.remaining_quota} slot` : 'Kapasitas Starter (5)'}
           </span>
         </div>
 

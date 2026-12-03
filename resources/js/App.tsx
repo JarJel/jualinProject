@@ -215,7 +215,7 @@ export default function App() {
         );
       }
       if (!hasRole('seller') && !hasRole('superadmin')) {
-        return <SellerLanding onNavigate={navigate} />;
+        return <SellerLanding onNavigate={navigate} onActivated={(u) => handleUserUpdate(u)} />;
       }
     }
 
@@ -228,7 +228,7 @@ export default function App() {
           />
         );
       case '/register':
-        return <Register onNavigate={navigate} />;
+        return <Register onNavigate={navigate} onRegisterSuccess={(u) => handleUserUpdate(u)} />;
       case '/verify-otp':
         return <OtpVerification onNavigate={navigate} onVerified={(u) => handleUserUpdate(u)} />;
       case '/forgot-password':
@@ -252,7 +252,7 @@ export default function App() {
       case '/feedback':
         return <FeedbackPage onNavigate={navigate} />;
       case '/activation':
-        return <SellerLanding onNavigate={navigate} />;
+        return <SellerLanding onNavigate={navigate} onActivated={(u) => handleUserUpdate(u)} />;
       case '/seller/payment':
         return <SellerPayment onNavigate={navigate} />;
       case '/seller/products/create':

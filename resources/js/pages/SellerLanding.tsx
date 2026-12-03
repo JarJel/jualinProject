@@ -12,6 +12,7 @@ const sectionFadeProps = {
 
 interface SellerLandingProps {
   onNavigate: (path: string) => void;
+  onActivated?: (user: any) => void;
 }
 
 interface ProductCard {
@@ -88,11 +89,12 @@ const SAMPLE_PRODUCTS: ProductCard[] = [
   },
 ];
 
-export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
+export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate, onActivated }) => {
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [scrollY, setScrollY] = useState<number>(0);
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activatingFree, setActivatingFree] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
@@ -153,6 +155,46 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
 
     loadPlans();
   }, []);
+
+  const handleStartSelling = async () => {
+    if (!api.getToken()) {
+      onNavigate('/register');
+      return;
+    }
+
+    const currentUser = api.getUser();
+    const isAlreadySeller = Boolean(
+      currentUser?.seller_account ||
+      currentUser?.sellerAccount ||
+      currentUser?.roles?.some((r: any) => r.name === 'seller')
+    );
+
+    if (isAlreadySeller) {
+      onNavigate('/seller/dashboard');
+      return;
+    }
+
+    try {
+      setActivatingFree(true);
+      const res = await api.post<{ message: string; user?: any }>('/seller/activate-free', {});
+      if (res?.user) {
+        api.setUser(res.user);
+        onActivated?.(res.user);
+      }
+      sessionStorage.setItem(
+        'global_snackbar',
+        JSON.stringify({
+          type: 'success',
+          text: res?.message || 'Toko Starter gratis (5 listing) berhasil diaktifkan!',
+        })
+      );
+      onNavigate('/seller/dashboard');
+    } catch {
+      onNavigate('/seller/dashboard');
+    } finally {
+      setActivatingFree(false);
+    }
+  };
 
   // Top Scroll Progress Bar & Parallax Scroll Position
   useEffect(() => {
@@ -265,8 +307,8 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
                 <p className="text-[10px] sm:text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Kampus Bandung</p>
               </div>
               <div>
-                <p className="font-display font-bold text-xl sm:text-3xl text-[#5E369C]">Rp 1.000</p>
-                <p className="text-[10px] sm:text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Aktivasi Seller</p>
+                <p className="font-display font-bold text-xl sm:text-3xl text-[#5E369C]">GRATIS</p>
+                <p className="text-[10px] sm:text-xs font-mono text-[#0B0B0C]/60 uppercase mt-1">Aktivasi Starter</p>
               </div>
               <div>
                 <p className="font-display font-bold text-xl sm:text-3xl text-emerald-600">0%</p>
@@ -620,7 +662,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
               Kuota permanen sekali bayar, tanpa biaya langganan bulanan.
             </h2>
             <p className="text-sm text-[#0B0B0C]/70 mt-3 leading-relaxed">
-              Mulai berjualan dengan paket Starter Rp 1.000 untuk 10 listing aktif. Upgrade kapan saja hanya dengan membayar selisih harga paket.
+              Mulai berjualan gratis dengan paket Starter untuk 5 listing aktif langsung setelah daftar. Upgrade kapan saja hanya dengan membayar selisih harga paket.
             </p>
           </div>
 
@@ -635,7 +677,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
                   return {
                     name: p.name,
                     slug: p.slug,
-                    price: `Rp ${displayAmount.toLocaleString('id-ID')}`,
+                    price: Number(p.price) === 0 ? 'Gratis' : `Rp ${displayAmount.toLocaleString('id-ID')}`,
                     quota: `${p.listing_quota} Listing Aktif`,
                     bonus:
                       p.bonus_boost_quantity > 0
@@ -643,10 +685,10 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
                         : 'Tanpa bonus boost',
                     desc: isOwned
                       ? 'Paket ini sudah aktif di akun seller Anda.'
-                      : isUpgrade
-                        ? `Upgrade hanya bayar selisih Rp ${displayAmount.toLocaleString('id-ID')}.`
-                        : idx === 0
-                          ? 'Cocok untuk mulai jualan barang preloved atau jasa.'
+                      : Number(p.price) === 0
+                        ? 'Otomatis aktif gratis saat mendaftar akun baru.'
+                        : isUpgrade
+                          ? `Upgrade hanya bayar selisih Rp ${displayAmount.toLocaleString('id-ID')}.`
                           : 'Kapasitas lebih besar untuk lapak kampus yang berkembang.',
                     highlight: !isOwned && idx === 2,
                     isOwned,
@@ -658,22 +700,22 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
                   {
                     name: 'Starter',
                     slug: 'starter',
-                    price: 'Rp 1.000',
-                    quota: '10 Listing Aktif',
+                    price: 'Gratis',
+                    quota: '5 Listing Aktif',
                     bonus: 'Tanpa bonus boost',
-                    desc: 'Cocok untuk mulai jualan barang preloved atau jasa.',
+                    desc: 'Otomatis aktif gratis saat mendaftar akun baru.',
                     highlight: false,
                     isOwned: false,
                     isUpgrade: false,
-                    displayAmount: 1000,
+                    displayAmount: 0,
                   },
                   {
                     name: 'Growth',
                     slug: 'growth',
                     price: 'Rp 5.000',
                     quota: '15 Listing Aktif',
-                    bonus: 'Bonus 1 Boost (7 Hari)',
-                    desc: 'Upgrade hanya bayar selisih Rp 4.000 dari Starter.',
+                    bonus: 'Bonus 3 Boost (7 Hari)',
+                    desc: 'Tambah +10 kuota listing dari Starter & bonus 3x Boost.',
                     highlight: false,
                     isOwned: false,
                     isUpgrade: false,
@@ -684,7 +726,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
                     slug: 'business',
                     price: 'Rp 10.000',
                     quota: '30 Listing Aktif',
-                    bonus: 'Bonus 3 Boost (7 Hari)',
+                    bonus: 'Bonus 5 Boost (7 Hari)',
                     desc: 'Untuk lapak aktif dengan stok barang atau jasa beragam.',
                     highlight: true,
                     isOwned: false,
@@ -696,7 +738,7 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
                     slug: 'pro',
                     price: 'Rp 20.000',
                     quota: '60 Listing Aktif',
-                    bonus: 'Bonus 5 Boost (7 Hari)',
+                    bonus: 'Bonus 7 Boost (7 Hari)',
                     desc: 'Kapasitas maksimal untuk reseller & agensi mahasiswa.',
                     highlight: false,
                     isOwned: false,
@@ -743,14 +785,18 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
                   </p>
                   <button
                     type="button"
-                    disabled={plan.isOwned}
-                    onClick={() =>
+                    disabled={plan.isOwned || (plan.displayAmount === 0 && activatingFree)}
+                    onClick={() => {
+                      if (plan.slug === 'starter' || plan.displayAmount === 0) {
+                        handleStartSelling();
+                        return;
+                      }
                       onNavigate(
                         plan.isUpgrade
                           ? `/seller/payment?plan=${plan.slug}&type=upgrade&amount=${plan.displayAmount}`
-                          : `/seller/payment?plan=${plan.slug}`
-                      )
-                    }
+                          : `/seller/payment?plan=${plan.slug}&type=upgrade&amount=${plan.displayAmount}`
+                      );
+                    }}
                     className={`w-full py-2.5 font-mono text-xs font-bold uppercase rounded-sm border transition-colors ${
                       plan.isOwned
                         ? 'bg-[#0B0B0C]/10 text-[#0B0B0C]/50 border-[#0B0B0C]/20 cursor-not-allowed'
@@ -759,7 +805,15 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
                           : 'bg-[#0B0B0C] text-[#E1BEEF] border-[#0B0B0C] hover:bg-[#5E369C] hover:text-white cursor-pointer'
                     }`}
                   >
-                    {plan.isOwned ? 'Paket Aktif' : plan.isUpgrade ? `Upgrade ke ${plan.name}` : `Pilih ${plan.name}`}
+                    {plan.isOwned
+                      ? 'Paket Aktif'
+                      : plan.slug === 'starter' || plan.displayAmount === 0
+                        ? activatingFree
+                          ? 'Mengaktifkan...'
+                          : 'Aktifkan Gratis'
+                        : plan.isUpgrade
+                          ? `Upgrade ke ${plan.name}`
+                          : `Pilih ${plan.name}`}
                   </button>
                 </div>
               </div>
@@ -817,10 +871,11 @@ export const SellerLanding: React.FC<SellerLandingProps> = ({ onNavigate }) => {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => onNavigate('/seller/payment')}
-              className="px-7 py-4 bg-[#0B0B0C] text-[#E1BEEF] font-semibold text-sm rounded-sm hover:bg-black transition-colors"
+              onClick={handleStartSelling}
+              disabled={activatingFree}
+              className="px-7 py-4 bg-[#0B0B0C] text-[#E1BEEF] font-semibold text-sm rounded-sm hover:bg-black transition-colors cursor-pointer"
             >
-              Mulai Jualan Sekarang (Rp 1.000) &rarr;
+              {activatingFree ? 'Memproses...' : 'Mulai Jualan Gratis Sekarang →'}
             </button>
             <button
               type="button"

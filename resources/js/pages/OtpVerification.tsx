@@ -39,7 +39,7 @@ export const OtpVerification: React.FC<OtpVerificationProps> = ({ onNavigate, on
       sessionStorage.removeItem('pending_debug_otp');
 
       try {
-        const me = await api.get<{ user: any }>('/auth/me');
+        const me = await api.get<{ user: any }>('/user/profile');
         if (me?.user) {
           api.setUser(me.user);
           if (onVerified) onVerified(me.user);
@@ -52,7 +52,7 @@ export const OtpVerification: React.FC<OtpVerificationProps> = ({ onNavigate, on
         'global_snackbar',
         JSON.stringify({
           type: 'success',
-          text: 'Email berhasil diverifikasi! Selamat datang di Jualin.',
+          text: 'Email berhasil diverifikasi! Akun & toko Starter gratis Anda kini aktif.',
         })
       );
       onNavigate('/');

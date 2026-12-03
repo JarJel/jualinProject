@@ -132,10 +132,10 @@ export const VerificationStatus: React.FC<VerificationPageProps> = ({ onNavigate
           </p>
           <button
             type="button"
-            onClick={() => onNavigate('/activation')}
+            onClick={() => onNavigate('/seller/dashboard')}
             className="mt-5 px-5 py-2.5 bg-[#0B0B0C] text-[#E1BEEF] font-mono text-xs font-bold uppercase rounded-sm hover:bg-[#5E369C] hover:text-white transition-colors cursor-pointer"
           >
-            Lanjut Aktivasi Seller (Rp 1.000) &rarr;
+            Buka Dashboard Seller &rarr;
           </button>
         </div>
       )}

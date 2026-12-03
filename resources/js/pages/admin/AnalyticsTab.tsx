@@ -243,8 +243,8 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ analytics, loading, 
                 <div className="flex items-center gap-2.5">
                   <Coins01 className="w-4 h-4 text-[#5E369C]" />
                   <div>
-                    <p className="font-display text-xs font-bold text-[#0B0B0C]">Aktivasi Seller</p>
-                    <p className="font-mono text-[10px] text-[#0B0B0C]/60">Rp 1.000 / akun</p>
+                    <p className="font-display text-xs font-bold text-[#0B0B0C]">Transaksi Paket &amp; Boost</p>
+                    <p className="font-mono text-[10px] text-[#0B0B0C]/60">Upgrade &amp; Promosi QRIS</p>
                   </div>
                 </div>
                 <span className="font-mono text-xs font-bold text-[#5E369C]">

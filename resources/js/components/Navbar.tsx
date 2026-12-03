@@ -67,7 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, user, o
           >
             {/* Logo Image */}
             <img
-              src="/images/jualin.png"
+              src="/images/logo-baru2.png"
               alt="Logo Jualin"
               className="h-12 sm:h-14 w-auto object-contain transition-transform group-hover:scale-105"
             />

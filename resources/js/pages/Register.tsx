@@ -6,6 +6,7 @@ import api from '../api/client';
 
 interface AuthProps {
   onNavigate: (path: string) => void;
+  onRegisterSuccess?: (user: any) => void;
 }
 
 interface UniversityItem {
@@ -13,7 +14,7 @@ interface UniversityItem {
   name: string;
 }
 
-export const Register: React.FC<AuthProps> = ({ onNavigate }) => {
+export const Register: React.FC<AuthProps> = ({ onNavigate, onRegisterSuccess }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,7 +60,7 @@ export const Register: React.FC<AuthProps> = ({ onNavigate }) => {
 
     try {
       setLoading(true);
-      const res = await api.post<{ message: string; token: string; debug_otp?: string }>('/auth/register', {
+      const res = await api.post<{ message: string; token: string; user?: any; debug_otp?: string }>('/auth/register', {
         name,
         email,
         password,
@@ -69,6 +70,10 @@ export const Register: React.FC<AuthProps> = ({ onNavigate }) => {
 
       if (res.token) {
         api.setToken(res.token);
+      }
+      if (res.user) {
+        api.setUser(res.user);
+        onRegisterSuccess?.(res.user);
       }
 
       try {

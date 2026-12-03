@@ -179,4 +179,30 @@ class SellerSystemImprovementsTest extends TestCase
             'status' => 'unread',
         ]);
     }
+
+    public function test_new_user_registration_auto_activates_free_starter_seller_with_quota_5(): void
+    {
+        $this->seed(\Database\Seeders\SellerPlanSeeder::class);
+
+        $res = $this->postJson('/api/auth/register', [
+            'name' => 'Mahasiswa Baru',
+            'email' => 'mhsbaru@gmail.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ]);
+
+        $res->assertStatus(201)
+            ->assertJsonPath('user.seller_account.status', 'active')
+            ->assertJsonPath('user.seller_account.listing_quota', 5);
+
+        $user = User::where('email', 'mhsbaru@gmail.com')->firstOrFail();
+        $this->assertTrue($user->roles()->where('name', 'seller')->exists());
+        $this->assertTrue($user->roles()->where('name', 'student')->exists());
+
+        $this->assertDatabaseHas('seller_plans', [
+            'slug' => 'growth',
+            'listing_quota' => 15,
+            'bonus_boost_quantity' => 3,
+        ]);
+    }
 }

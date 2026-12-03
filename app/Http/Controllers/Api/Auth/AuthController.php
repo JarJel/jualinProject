@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\University;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Services\QuotaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -73,6 +74,9 @@ class AuthController extends Controller
             $user->roles()->attach($studentRole->id);
         }
 
+        // Otomatis aktifkan paket Starter gratis (5 kuota listing) agar langsung bisa akses Dashboard Seller
+        app(QuotaService::class)->activateFreeStarter($user);
+
         // Generate 6-Digit OTP Verifikasi Email (Masa berlaku 10 menit)
         $otp = (string) random_int(100000, 999999);
         EmailVerificationOtp::updateOrCreate(
@@ -100,7 +104,7 @@ class AuthController extends Controller
             'message' => 'Registrasi akun berhasil. Kode OTP verifikasi telah dikirim ke email Anda.',
             'token' => $token,
             'token_type' => 'Bearer',
-            'user' => $user->load('profile.university', 'roles'),
+            'user' => $user->fresh()->load('profile.university', 'roles', 'sellerAccount'),
         ], 201);
     }
 
@@ -179,7 +183,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Email berhasil diverifikasi! Akun Anda kini aktif sepenuhnya.',
-            'user' => $user->fresh()->load('profile.university', 'roles'),
+            'user' => $user->fresh()->load('profile.university', 'roles', 'sellerAccount'),
         ]);
     }
 
@@ -274,7 +278,7 @@ class AuthController extends Controller
             'message' => 'Login berhasil.',
             'token' => $token,
             'token_type' => 'Bearer',
-            'user' => $user->load('profile.university', 'roles'),
+            'user' => $user->load('profile.university', 'roles', 'sellerAccount'),
         ]);
     }
 
@@ -329,7 +333,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Profil berhasil diperbarui.',
-            'user' => $user->fresh()->load('profile.university', 'roles'),
+            'user' => $user->fresh()->load('profile.university', 'roles', 'sellerAccount'),
         ]);
     }
 

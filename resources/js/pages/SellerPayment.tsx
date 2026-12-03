@@ -31,9 +31,9 @@ interface PaymentStatusResponse {
 const PLAN_CATALOG: Record<string, { name: string; price: number; priceLabel: string; quota: string; bonus: string }> = {
   starter: {
     name: 'Starter',
-    price: 1000,
-    priceLabel: 'Rp 1.000',
-    quota: '10 Listing Aktif',
+    price: 0,
+    priceLabel: 'Gratis (Rp 0)',
+    quota: '5 Listing Aktif',
     bonus: 'Tanpa bonus boost',
   },
   growth: {
@@ -41,21 +41,21 @@ const PLAN_CATALOG: Record<string, { name: string; price: number; priceLabel: st
     price: 5000,
     priceLabel: 'Rp 5.000',
     quota: '15 Listing Aktif',
-    bonus: 'Bonus 1 Boost (7 Hari)',
+    bonus: 'Bonus 3 Boost (7 Hari)',
   },
   business: {
     name: 'Business',
     price: 10000,
     priceLabel: 'Rp 10.000',
     quota: '30 Listing Aktif',
-    bonus: 'Bonus 3 Boost (7 Hari)',
+    bonus: 'Bonus 5 Boost (7 Hari)',
   },
   pro: {
     name: 'Pro',
     price: 20000,
     priceLabel: 'Rp 20.000',
     quota: '60 Listing Aktif',
-    bonus: 'Bonus 5 Boost (7 Hari)',
+    bonus: 'Bonus 7 Boost (7 Hari)',
   },
 };
 
@@ -85,8 +85,8 @@ const BOOST_CATALOG: Record<string, { name: string; price: number; priceLabel: s
 
 export const SellerPayment: React.FC<SellerPaymentProps> = ({ onNavigate }) => {
   const searchParams = new URLSearchParams(window.location.search);
-  const paymentTypeParam = (searchParams.get('type') || 'activation').toLowerCase();
-  const planSlug = (searchParams.get('plan') || 'starter').toLowerCase();
+  const paymentTypeParam = (searchParams.get('type') || 'upgrade').toLowerCase();
+  const planSlug = (searchParams.get('plan') || 'growth').toLowerCase();
   const boostSlug = (searchParams.get('boost') || 'boost-basic').toLowerCase();
   const amountParam = Number(searchParams.get('amount') || 0);
   const isUpgradeOrBoost = paymentTypeParam === 'upgrade' || paymentTypeParam === 'boost';
@@ -263,17 +263,28 @@ export const SellerPayment: React.FC<SellerPaymentProps> = ({ onNavigate }) => {
         setSenderName('');
         setUploadProgress(0);
 
-        // Setelah beberapa detik menampilkan status berhasil, langsung arahkan ke Dashboard -> Pengaturan Profil
+        // Setelah beberapa detik menampilkan status berhasil, arahkan sesuai jenis transaksi
         setTimeout(() => {
-          const username = api.getUser()?.name || 'Seller';
+          const isBoost = paymentTypeParam === 'boost';
+          const isUpgrade = paymentTypeParam === 'upgrade';
+          const snackbarText = isBoost
+            ? `Bukti pembayaran ${selectedPlan.name} berhasil dikirim! Menunggu verifikasi admin.`
+            : isUpgrade
+              ? `Bukti pembayaran upgrade ke paket ${selectedPlan.name} berhasil dikirim! Menunggu verifikasi admin.`
+              : `Terima kasih dan selamat datang ${api.getUser()?.name || 'Seller'}!`;
+
           sessionStorage.setItem(
             'global_snackbar',
             JSON.stringify({
               type: 'success',
-              text: `Terima kasih dan selamat datang ${username}!`,
+              text: snackbarText,
             })
           );
-          onNavigate('/seller/dashboard?tab=settings');
+          onNavigate(
+            isBoost || isUpgrade
+              ? '/seller/dashboard?tab=payment-status'
+              : '/seller/dashboard?tab=settings'
+          );
         }, 1800);
       }, 400);
     } catch (err: any) {

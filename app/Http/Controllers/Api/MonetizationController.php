@@ -22,6 +22,27 @@ class MonetizationController extends Controller
     ) {}
 
     /**
+     * Aktifkan paket Starter gratis (kuota 5 listing) untuk user yang belum menjadi seller.
+     */
+    public function activateFreeStarter(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $sellerAccount = $this->quotaService->activateFreeStarter($user);
+
+        if (!$sellerAccount) {
+            return response()->json([
+                'message' => 'Akun administrator tidak dapat diaktifkan sebagai seller.',
+            ], 403);
+        }
+
+        return response()->json([
+            'message' => 'Akun Seller Starter gratis (5 kuota listing) berhasil diaktifkan!',
+            'seller_account' => $sellerAccount,
+            'user' => $user->fresh()->load(['profile.university', 'roles', 'sellerAccount']),
+        ]);
+    }
+
+    /**
      * Ringkasan kuota listing dan saldo boost seller saat ini.
      */
     public function getQuota(Request $request): JsonResponse

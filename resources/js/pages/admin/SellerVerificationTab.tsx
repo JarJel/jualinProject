@@ -54,7 +54,7 @@ export const SellerVerificationTab: React.FC<SellerVerificationTabProps> = ({
             Verifikasi Registrasi Seller
           </h1>
           <p className="text-xs text-[#0B0B0C]/65 mt-1">
-            Tinjau dan validasi bukti transfer aktivasi penjual (QRIS Rp1.000 seumur hidup) untuk upgrade role mahasiswa menjadi seller
+            Tinjau dan validasi bukti transfer QRIS untuk upgrade kapasitas paket seller maupun pembelian Product Boost
           </p>
         </div>
         <span className="font-mono text-xs text-[#0B0B0C]/70 bg-white px-3 py-1.5 rounded-sm border border-[#0B0B0C]/20">
@@ -301,7 +301,7 @@ export const SellerVerificationTab: React.FC<SellerVerificationTabProps> = ({
               rows={3}
               value={rejectionReason}
               onChange={(e) => onRejectionReasonChange(e.target.value)}
-              placeholder="Contoh: Nominal transfer kurang dari Rp1.000 atau bukti tidak terbaca..."
+              placeholder="Contoh: Nominal transfer tidak sesuai atau bukti tidak terbaca..."
               className="w-full p-3 rounded-xl border border-[#EAE2F2] text-xs focus:outline-none focus:ring-2 focus:ring-[#5E369C]/20"
             />
             <div className="flex justify-end gap-2 pt-2">

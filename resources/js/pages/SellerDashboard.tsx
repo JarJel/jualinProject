@@ -65,7 +65,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, us
     if (tabParam && VALID_SELLER_TABS.includes(tabParam)) {
       return tabParam;
     }
-    return 'overview';
+    const isProfileIncomplete =
+      !user?.profile?.whatsapp_number?.trim() || !user?.profile?.city?.trim();
+    return isProfileIncomplete ? 'settings' : 'overview';
   });
 
   const setActiveTab = (tab: TabType) => {
@@ -196,7 +198,22 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, us
         api.get<any>('/seller/quota').catch(() => null),
       ]);
 
-      if (resStatus) setSellerStatus(resStatus);
+      if (resStatus) {
+        setSellerStatus(resStatus);
+        const latestPayment = resStatus.latest_payment;
+        if (latestPayment?.payment_status === 'approved' && latestPayment?.id) {
+          const notifiedId = localStorage.getItem('notified_approved_payment_id');
+          if (notifiedId !== String(latestPayment.id)) {
+            localStorage.setItem('notified_approved_payment_id', String(latestPayment.id));
+            const pType = latestPayment.payment_type;
+            if (pType === 'upgrade') {
+              showSnackbar('success', 'Paket Anda berhasil di-upgrade! Kuota listing terbaru sudah aktif.');
+            } else if (pType === 'boost') {
+              showSnackbar('success', 'Pembelian Product Boost disetujui! Saldo boost Anda telah ditambahkan.');
+            }
+          }
+        }
+      }
       if (resQuota) {
         if (resQuota.quota) setQuotaInfo(resQuota.quota);
         if (typeof resQuota.boost_balance === 'number') setBoostBalance(resQuota.boost_balance);
@@ -205,10 +222,23 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, us
       if (resProfile?.user) {
         onUserUpdated(resProfile.user);
         setName(resProfile.user.name);
+        const wa = resProfile.user.profile?.whatsapp_number || '';
+        const ct = resProfile.user.profile?.city || '';
         if (resProfile.user.profile) {
-          setWhatsappNumber(resProfile.user.profile.whatsapp_number || '');
-          setCity(resProfile.user.profile.city || '');
+          setWhatsappNumber(wa);
+          setCity(ct);
           setBio(resProfile.user.profile.bio || '');
+        }
+        const params = new URLSearchParams(window.location.search);
+        const hasExplicitTab = Boolean(params.get('tab'));
+        if ((!wa.trim() || !ct.trim()) && (!hasExplicitTab || params.get('tab') === 'settings')) {
+          setActiveTab('settings');
+          setProfileMsg((prev) =>
+            prev ?? {
+              type: 'error',
+              text: 'Selamat datang! Lengkapi Nomor WhatsApp dan Lokasi Kampus/Kota terlebih dahulu sebelum mulai berjualan.',
+            }
+          );
         }
       }
     } finally {

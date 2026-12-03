@@ -95,6 +95,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Seller Quota & Boost Monetization
     Route::prefix('seller')->group(function () {
+        Route::post('/activate-free', [MonetizationController::class, 'activateFreeStarter']);
         Route::get('/quota', [MonetizationController::class, 'getQuota']);
         Route::get('/plans', [MonetizationController::class, 'getPlans']);
         Route::get('/entitlements', [MonetizationController::class, 'getEntitlements']);
