@@ -3,6 +3,7 @@ import api from '../../api/client';
 import { Category } from '../../types';
 import { compressImageToWebp } from '../../utils/imageCompression';
 import { SearchableCombobox } from '../../components/ui/SearchableCombobox';
+import { CustomDropdown } from '../../components/ui/CustomDropdown';
 
 interface CreateProductPageProps {
   onNavigate: (path: string) => void;
@@ -227,14 +228,16 @@ export const CreateProductPage: React.FC<CreateProductPageProps> = ({ onNavigate
                   <label className="block font-mono text-xs uppercase tracking-wider text-[#0B0B0C]/75 mb-1.5 font-semibold">
                     Kondisi Barang
                   </label>
-                  <select
+                  <CustomDropdown
                     value={condition}
-                    onChange={(e) => setCondition(e.target.value as 'new' | 'used')}
-                    className="w-full h-11 px-3.5 bg-[#F4F4F0] border border-[#0B0B0C]/30 rounded-sm text-sm focus:outline-none focus:border-[#0B0B0C]"
-                  >
-                    <option value="used">Bekas (Second Hand)</option>
-                    <option value="new">Baru (New)</option>
-                  </select>
+                    onChange={(val) => setCondition(val as 'new' | 'used')}
+                    options={[
+                      { value: 'used', label: 'Bekas (Second Hand)' },
+                      { value: 'new', label: 'Baru (New)' },
+                    ]}
+                    placeholder="Pilih kondisi..."
+                    className="w-full"
+                  />
                 </div>
                 <div>
                   <label className="block font-mono text-xs uppercase tracking-wider text-[#0B0B0C]/75 mb-1.5 font-semibold">
@@ -255,15 +258,17 @@ export const CreateProductPage: React.FC<CreateProductPageProps> = ({ onNavigate
                 <label className="block font-mono text-xs uppercase tracking-wider text-[#0B0B0C]/75 mb-1.5 font-semibold">
                   Skema Tarif Jasa *
                 </label>
-                <select
+                <CustomDropdown
                   value={pricingType}
-                  onChange={(e) => setPricingType(e.target.value as 'fixed' | 'starting_from' | 'negotiable')}
-                  className="w-full h-11 px-3.5 bg-[#F4F4F0] border border-[#0B0B0C]/30 rounded-sm text-sm focus:outline-none focus:border-[#0B0B0C]"
-                >
-                  <option value="fixed">Harga Tetap (Fixed)</option>
-                  <option value="starting_from">Mulai Dari (Starting From)</option>
-                  <option value="negotiable">Bisa Nego (Negotiable)</option>
-                </select>
+                  onChange={(val) => setPricingType(val as 'fixed' | 'starting_from' | 'negotiable')}
+                  options={[
+                    { value: 'fixed', label: 'Harga Tetap (Fixed)' },
+                    { value: 'starting_from', label: 'Mulai Dari (Starting From)' },
+                    { value: 'negotiable', label: 'Bisa Nego (Negotiable)' },
+                  ]}
+                  placeholder="Pilih skema tarif..."
+                  className="w-full"
+                />
               </div>
             )}
           </div>

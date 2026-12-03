@@ -832,37 +832,37 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             onClick={() => setSelectedProduct(null)}
           />
 
-          <div className="relative z-10 bg-white rounded-sm max-w-3xl w-full p-6 sm:p-8 my-auto shadow-[10px_10px_0px_0px_#0B0B0C] border border-[#0B0B0C] max-h-[90vh] overflow-y-auto overscroll-contain transform-gpu [contain:paint]">
+          <div className="relative z-10 bg-white rounded-sm max-w-3xl w-full p-4 sm:p-8 my-auto shadow-[6px_6px_0px_0px_#0B0B0C] sm:shadow-[10px_10px_0px_0px_#0B0B0C] border border-[#0B0B0C] max-h-[90vh] overflow-y-auto overscroll-contain transform-gpu [contain:paint]">
             {/* Header Modal */}
-            <div className="flex justify-between items-center pb-4 border-b border-[#0B0B0C]/15 mb-6">
-              <div className="flex items-center gap-2">
-                <span className={`text-[10px] font-mono uppercase font-bold px-2.5 py-0.5 rounded-xs ${
+            <div className="flex justify-between items-center pb-3 border-b border-[#0B0B0C]/15 mb-4 sm:pb-4 sm:mb-6">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-xs shrink-0 ${
                   selectedProduct.listing_type === 'product'
                     ? 'bg-[#0B0B0C] text-[#FAF7FC]'
                     : 'bg-[#5E369C] text-[#FAF7FC]'
                 }`}>
                   {selectedProduct.listing_type === 'product' ? 'Barang Fisik' : 'Jasa / Freelance'}
                 </span>
-                <span className="text-xs font-mono text-[#0B0B0C]/60">• {selectedProduct.category?.name || 'Umum'}</span>
+                <span className="text-[11px] sm:text-xs font-mono text-[#0B0B0C]/60 truncate">• {selectedProduct.category?.name || 'Umum'}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedProduct(null)}
-                className="text-[#0B0B0C]/60 hover:text-[#0B0B0C] text-lg font-bold p-1 rounded-sm hover:bg-black/5 transition-colors cursor-pointer"
+                className="text-[#0B0B0C]/60 hover:text-[#0B0B0C] text-base sm:text-lg font-bold p-1 rounded-sm hover:bg-black/5 transition-colors cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
               {/* Kolom Kiri: Galeri Foto */}
               <div className="space-y-3">
-                <div className="w-full aspect-square rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 overflow-hidden relative">
+                <div className="w-full h-56 sm:h-auto sm:aspect-square rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 overflow-hidden relative">
                   {selectedProduct.primary_image_url ? (
                     <img
                       src={selectedProduct.primary_image_url}
                       alt={selectedProduct.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
@@ -878,28 +878,30 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               </div>
 
               {/* Kolom Kanan: Detail & Info Penjual */}
-              <div className="space-y-5 flex flex-col justify-between">
-                <div className="space-y-3">
-                  <h2 className="font-display font-bold text-2xl text-[#0B0B0C] leading-snug">
+              <div className="space-y-4 sm:space-y-5 flex flex-col justify-between">
+                <div className="space-y-2.5 sm:space-y-3">
+                  <h2 className="font-display font-bold text-lg sm:text-2xl text-[#0B0B0C] leading-snug">
                     {selectedProduct.name}
                   </h2>
 
-                  <div className="font-mono text-2xl font-bold text-[#5E369C]">
+                  <div className="font-mono text-xl sm:text-2xl font-bold text-[#5E369C]">
                     Rp {Number(selectedProduct.price).toLocaleString('id-ID')}
                     {selectedProduct.listing_type === 'service' && selectedProduct.service_duration && (
-                      <span className="text-xs font-normal text-[#0B0B0C]/60"> / {selectedProduct.service_duration}</span>
+                      <span className="text-[11px] sm:text-xs font-normal text-[#0B0B0C]/60"> / {selectedProduct.service_duration}</span>
                     )}
                     {selectedProduct.listing_type === 'service' && selectedProduct.pricing_type === 'starting_from' && (
-                      <span className="text-xs font-normal text-[#0B0B0C]/60"> (Mulai dari)</span>
+                      <span className="text-[11px] sm:text-xs font-normal text-[#0B0B0C]/60"> (Mulai dari)</span>
                     )}
                   </div>
 
-                  <div className="p-3.5 rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/15 space-y-1.5 text-xs font-mono">
-                    <div className="flex items-center justify-between text-[#0B0B0C]/70">
-                      <span>Lokasi:</span>
-                      <span className="font-bold text-[#0B0B0C] flex items-center gap-1">
-                        <MarkerPin01 className="w-3.5 h-3.5 text-[#5E369C]" />
-                        {selectedProduct.seller?.profile?.city || selectedProduct.location || 'Indonesia'}
+                  <div className="p-2.5 sm:p-3.5 rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/15 space-y-1.5 text-[11px] sm:text-xs font-mono">
+                    <div className="flex items-center justify-between gap-2 text-[#0B0B0C]/70">
+                      <span className="shrink-0">Lokasi:</span>
+                      <span className="font-bold text-[#0B0B0C] flex items-center gap-1 min-w-0 text-right">
+                        <MarkerPin01 className="w-3.5 h-3.5 text-[#5E369C] shrink-0" />
+                        <span className="truncate">
+                          {selectedProduct.seller?.profile?.city || selectedProduct.location || 'Indonesia'}
+                        </span>
                       </span>
                     </div>
                     {selectedProduct.listing_type === 'product' && (

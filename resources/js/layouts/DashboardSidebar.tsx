@@ -46,7 +46,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         <div className="p-5 border-b border-[#0B0B0C]/15 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img
-              src="/images/logo-baru.png"
+              src="/images/logobaru.png"
               alt="Logo Jualin"
               className="h-12 w-auto object-contain"
             />
@@ -145,7 +145,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       <div className="md:hidden sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-[#0B0B0C]/15 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <img
-            src="/images/logo-baru.png"
+            src="/images/logobaru.png"
             alt="Logo Jualin"
             className="h-9 w-auto object-contain"
           />
