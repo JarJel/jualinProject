@@ -22,8 +22,17 @@ Route::get('/private-document/{path}', function (string $path) {
     return Storage::disk($disk)->response($decodedPath);
 })->name('private.document.download')->middleware('signed');
 
-// Dynamic XML Sitemap untuk SEO
-Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+// Dynamic XML Sitemap untuk SEO (stateless tanpa cookie session/CSRF)
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])
+    ->withoutMiddleware([
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+    ])
+    ->name('sitemap');
 
 // Halaman Publik SEO & GEO dengan Server-Side Metadata Injection
 Route::get('/', [SeoWebController::class, 'home'])->name('home');
