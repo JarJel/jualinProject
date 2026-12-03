@@ -96,95 +96,97 @@ export const SellerStorefrontPage: React.FC<SellerStorefrontPageProps> = ({ onNa
           &larr; Kembali ke Katalog Publik
         </button>
 
-        {/* Header Profil Toko */}
-        <div className="bg-white p-6 sm:p-8 rounded-sm border border-[#0B0B0C] shadow-[6px_6px_0px_0px_#5E369C] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-sm bg-[#0B0B0C] text-[#E1BEEF] font-display text-2xl font-bold flex items-center justify-center shrink-0">
-              {seller.name.charAt(0).toUpperCase()}
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B0B0C]">{seller.name}</h1>
-                {seller.is_verified && (
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase font-bold px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-xs">
-                    <CheckCircle className="w-3 h-3" /> Terverifikasi
-                  </span>
-                )}
+        {/* 1 Container Utama Etalase Toko */}
+        <div className="bg-white p-5 sm:p-8 rounded-sm border border-[#0B0B0C] shadow-[6px_6px_0px_0px_#5E369C] space-y-6">
+          {/* Header Profil Toko */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-[#0B0B0C]/15">
+            <div className="flex items-start gap-4">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-sm bg-[#0B0B0C] text-[#E1BEEF] font-display text-xl sm:text-2xl font-bold flex items-center justify-center shrink-0">
+                {seller.name.charAt(0).toUpperCase()}
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[#0B0B0C]/65">
-                {seller.university && (
-                  <span className="inline-flex items-center gap-1">
-                    <Building01 className="w-3.5 h-3.5" /> {seller.university}
-                  </span>
-                )}
-                {seller.city && (
-                  <span className="inline-flex items-center gap-1">
-                    <MarkerPin01 className="w-3.5 h-3.5" /> {seller.city}
-                  </span>
-                )}
-              </div>
-              {seller.bio && <p className="text-xs sm:text-sm text-[#0B0B0C]/75 pt-1 max-w-2xl">{seller.bio}</p>}
-            </div>
-          </div>
-
-          <div className="shrink-0 text-left sm:text-right border-t sm:border-t-0 pt-4 sm:pt-0 border-[#0B0B0C]/15">
-            <p className="font-mono text-[10px] uppercase text-[#0B0B0C]/55 font-bold">Etalase Aktif</p>
-            <p className="font-display text-3xl font-bold text-[#5E369C]">{products.length}</p>
-            <p className="font-mono text-[11px] text-[#0B0B0C]/60">Produk &amp; Jasa</p>
-          </div>
-        </div>
-
-        {/* Grid Produk Toko */}
-        {products.length === 0 ? (
-          <div className="p-12 bg-white rounded-sm border border-[#0B0B0C]/20 text-center">
-            <p className="font-display font-bold text-base text-[#0B0B0C]">Belum ada produk aktif di toko ini.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-            {products.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white rounded-sm border border-[#0B0B0C]/20 overflow-hidden flex flex-col justify-between hover:border-[#0B0B0C] transition-colors"
-              >
-                <div>
-                  <div className="w-full h-44 bg-[#F4F4F0] relative border-b border-[#0B0B0C]/10">
-                    {item.primary_image_url ? (
-                      <img src={item.primary_image_url} alt={item.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
-                        <Package className="w-8 h-8" />
-                      </div>
-                    )}
-                    {item.is_boosted && (
-                      <span className="absolute top-2 right-2 px-2 py-0.5 bg-[#5E369C] text-white font-mono text-[9px] font-bold uppercase rounded-xs">
-                        Featured
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-3 sm:p-4 space-y-1.5">
-                    <span className="font-mono text-[10px] font-bold text-[#0B0B0C]/60 uppercase block truncate">
-                      {item.category?.name || 'Umum'}
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0B0B0C]">{seller.name}</h1>
+                  {seller.is_verified && (
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase font-bold px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-xs">
+                      <CheckCircle className="w-3 h-3" /> Terverifikasi
                     </span>
-                    <h2 className="font-display font-bold text-sm sm:text-base text-[#0B0B0C] truncate">{item.name}</h2>
-                    <p className="text-xs text-[#0B0B0C]/65 line-clamp-2">{item.description}</p>
-                    <p className="font-mono font-bold text-sm sm:text-base text-[#5E369C] pt-1">
-                      Rp {Number(item.price).toLocaleString('id-ID')}
-                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[#0B0B0C]/65">
+                  {seller.university && (
+                    <span className="inline-flex items-center gap-1">
+                      <Building01 className="w-3.5 h-3.5" /> {seller.university}
+                    </span>
+                  )}
+                  {seller.city && (
+                    <span className="inline-flex items-center gap-1">
+                      <MarkerPin01 className="w-3.5 h-3.5" /> {seller.city}
+                    </span>
+                  )}
+                </div>
+                {seller.bio && <p className="text-xs text-[#0B0B0C]/75 pt-1 max-w-2xl">{seller.bio}</p>}
+              </div>
+            </div>
+
+            <div className="shrink-0 text-left sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-[#0B0B0C]/15">
+              <p className="font-mono text-[10px] uppercase text-[#0B0B0C]/55 font-bold">Etalase Aktif</p>
+              <p className="font-display text-2xl sm:text-3xl font-bold text-[#5E369C]">{products.length}</p>
+              <p className="font-mono text-[11px] text-[#0B0B0C]/60">Produk &amp; Jasa</p>
+            </div>
+          </div>
+
+          {/* Grid Produk Toko (5 Kolom di Desktop) */}
+          {products.length === 0 ? (
+            <div className="py-10 text-center">
+              <p className="font-display font-bold text-base text-[#0B0B0C]">Belum ada produk aktif di toko ini.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+              {products.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-[#F4F4F0]/40 rounded-sm border border-[#0B0B0C]/20 overflow-hidden flex flex-col justify-between hover:border-[#0B0B0C] transition-colors"
+                >
+                  <div>
+                    <div className="w-full h-32 sm:h-36 bg-[#F4F4F0] relative border-b border-[#0B0B0C]/10">
+                      {item.primary_image_url ? (
+                        <img src={item.primary_image_url} alt={item.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
+                          <Package className="w-7 h-7" />
+                        </div>
+                      )}
+                      {item.is_boosted && (
+                        <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-[#5E369C] text-white font-mono text-[9px] font-bold uppercase rounded-xs">
+                          Featured
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-2.5 sm:p-3 space-y-1">
+                      <span className="font-mono text-[9px] font-bold text-[#0B0B0C]/60 uppercase block truncate">
+                        {item.category?.name || 'Umum'}
+                      </span>
+                      <h2 className="font-display font-bold text-xs sm:text-sm text-[#0B0B0C] truncate">{item.name}</h2>
+                      <p className="font-mono font-bold text-xs sm:text-sm text-[#5E369C] pt-0.5">
+                        Rp {Number(item.price).toLocaleString('id-ID')}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="p-2 sm:p-2.5 border-t border-[#0B0B0C]/10 bg-white">
+                    <button
+                      type="button"
+                      onClick={() => handleChatWa(item)}
+                      className="w-full py-1.5 bg-[#0B0B0C] text-[#E1BEEF] hover:bg-[#5E369C] hover:text-white font-mono text-[10px] font-bold uppercase rounded-sm inline-flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <MessageCircle01 className="w-3 h-3" /> Chat WA
+                    </button>
                   </div>
                 </div>
-                <div className="p-3 sm:p-4 pt-2 border-t border-[#0B0B0C]/10 bg-[#F4F4F0]/60">
-                  <button
-                    type="button"
-                    onClick={() => handleChatWa(item)}
-                    className="w-full py-2 bg-[#0B0B0C] text-[#E1BEEF] hover:bg-[#5E369C] hover:text-white font-mono text-[11px] font-bold uppercase rounded-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <MessageCircle01 className="w-3.5 h-3.5" /> Chat WA Penjual
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

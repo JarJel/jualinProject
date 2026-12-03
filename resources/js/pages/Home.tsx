@@ -832,7 +832,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             onClick={() => setSelectedProduct(null)}
           />
 
-          <div className="relative z-10 bg-white rounded-sm max-w-3xl w-full p-4 sm:p-8 my-auto shadow-[6px_6px_0px_0px_#0B0B0C] sm:shadow-[10px_10px_0px_0px_#0B0B0C] border border-[#0B0B0C] max-h-[90vh] overflow-y-auto overscroll-contain transform-gpu [contain:paint]">
+          <div className="relative z-10 bg-white rounded-sm max-w-3xl w-full p-4 sm:p-8 my-auto shadow-[6px_6px_0px_0px_#0B0B0C] sm:shadow-[10px_10px_0px_0px_#0B0B0C] border border-[#0B0B0C] max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain transform-gpu [contain:paint]">
             {/* Header Modal */}
             <div className="flex justify-between items-center pb-3 border-b border-[#0B0B0C]/15 mb-4 sm:pb-4 sm:mb-6">
               <div className="flex items-center gap-2 min-w-0">
@@ -856,13 +856,13 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
             <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
               {/* Kolom Kiri: Galeri Foto */}
-              <div className="space-y-3">
-                <div className="w-full h-56 sm:h-auto sm:aspect-square rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 overflow-hidden relative">
+              <div className="space-y-3 min-w-0 flex justify-center items-start">
+                <div className={`${selectedProduct.primary_image_url ? 'w-fit max-w-full' : 'w-full aspect-square'} rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 overflow-hidden relative`}>
                   {selectedProduct.primary_image_url ? (
                     <img
                       src={selectedProduct.primary_image_url}
                       alt={selectedProduct.name}
-                      className="w-full h-full object-contain"
+                      className="block w-auto max-w-full max-h-[360px] sm:max-h-[460px] object-contain"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
@@ -878,7 +878,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               </div>
 
               {/* Kolom Kanan: Detail & Info Penjual */}
-              <div className="space-y-4 sm:space-y-5 flex flex-col justify-between">
+              <div className="space-y-4 sm:space-y-5 flex flex-col justify-between min-w-0">
                 <div className="space-y-2.5 sm:space-y-3">
                   <h2 className="font-display font-bold text-lg sm:text-2xl text-[#0B0B0C] leading-snug">
                     {selectedProduct.name}

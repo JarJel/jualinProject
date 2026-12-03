@@ -82,7 +82,7 @@ export const PurchaseHistory: React.FC<PurchaseHistoryProps> = ({ onNavigate }) 
                         item.payment_status === 'approved'
                           ? 'success'
                           : item.payment_status === 'rejected'
-                            ? 'danger'
+                            ? 'error'
                             : 'warning'
                       }
                     >
