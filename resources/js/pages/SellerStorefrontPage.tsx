@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Building01, CheckCircle, MarkerPin01, MessageCircle01, Package } from '@untitledui/icons';
 import api from '../api/client';
+import { formatProductAlt } from '../utils/seo';
 
 interface SellerStorefrontPageProps {
   onNavigate: (path: string) => void;
@@ -151,7 +152,11 @@ export const SellerStorefrontPage: React.FC<SellerStorefrontPageProps> = ({ onNa
                   <div>
                     <div className="w-full h-32 sm:h-36 bg-[#F4F4F0] relative border-b border-[#0B0B0C]/10">
                       {item.primary_image_url ? (
-                        <img src={item.primary_image_url} alt={item.name} className="w-full h-full object-cover" />
+                        <img
+                          src={item.primary_image_url}
+                          alt={formatProductAlt(item.name, seller.university || seller.city)}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
                           <Package className="w-7 h-7" />

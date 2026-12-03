@@ -20,6 +20,7 @@ import {
   Image01
 } from '@untitledui/icons';
 import api from '../api/client';
+import { formatProductAlt, updateClientSeo } from '../utils/seo';
 
 interface HomeProps {
   onNavigate: (path: string) => void;
@@ -252,6 +253,18 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     const message = `Halo ${item.seller?.name || 'Penjual'}, saya tertarik dengan iklan "${item.name}" seharga Rp ${Number(item.price).toLocaleString('id-ID')} di Jualin. Apakah masih tersedia?`;
     window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(message)}`, '_blank');
   };
+
+  // Sinkronkan SEO title & canonical saat berada di beranda / detail modal
+  useEffect(() => {
+    if (!selectedProduct) {
+      updateClientSeo({
+        title: 'Jualin (Jualinn) - Marketplace Mahasiswa & Jual Beli COD Kampus',
+        description:
+          'Jualin (Jualinn) adalah marketplace mahasiswa Indonesia untuk jual beli kebutuhan kuliah, buku, alat lab, barang kos, dan jasa freelance. 0% komisi, COD aman di kampus & langsung chat WhatsApp.',
+        canonicalPath: '/',
+      });
+    }
+  }, [selectedProduct]);
 
   // Buka Modal Detail Produk
   const handleOpenDetail = (item: CatalogProductItem) => {
@@ -684,7 +697,10 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                         {item.primary_image_url ? (
                           <img
                             src={item.primary_image_url}
-                            alt={item.name}
+                            alt={formatProductAlt(
+                              item.name,
+                              item.seller?.profile?.university?.name || item.seller?.profile?.city || item.location
+                            )}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (
@@ -861,7 +877,12 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   {selectedProduct.primary_image_url ? (
                     <img
                       src={selectedProduct.primary_image_url}
-                      alt={selectedProduct.name}
+                      alt={formatProductAlt(
+                        selectedProduct.name,
+                        selectedProduct.seller?.profile?.university?.name ||
+                          selectedProduct.seller?.profile?.city ||
+                          selectedProduct.location
+                      )}
                       className="block w-auto max-w-full max-h-[360px] sm:max-h-[460px] object-contain"
                     />
                   ) : (

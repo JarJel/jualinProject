@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\SeoWebController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // Dokumentasi API (Swagger UI)
 Route::get('/docs', function () {
@@ -19,10 +22,17 @@ Route::get('/private-document/{path}', function (string $path) {
     return Storage::disk($disk)->response($decodedPath);
 })->name('private.document.download')->middleware('signed');
 
-Route::get('/login', function () {
-    return view('app');
-})->name('login');
+// Dynamic XML Sitemap untuk SEO
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
-Route::get('/{any?}', function () {
-    return view('app');
-})->where('any', '^(?!docs|private-document).*$');
+// Halaman Publik SEO & GEO dengan Server-Side Metadata Injection
+Route::get('/', [SeoWebController::class, 'home'])->name('home');
+Route::get('/produk/{slug}', [SeoWebController::class, 'product'])->name('seo.product');
+Route::get('/kampus/{slug}', [SeoWebController::class, 'kampus'])->name('seo.kampus');
+Route::get('/area/{slug}', [SeoWebController::class, 'area'])->name('seo.area');
+Route::get('/toko/{id}', [SeoWebController::class, 'storefront'])->whereNumber('id')->name('seo.storefront');
+
+Route::get('/login', [SeoWebController::class, 'fallback'])->name('login');
+
+Route::get('/{any}', [SeoWebController::class, 'fallback'])
+    ->where('any', '^(?!docs|private-document|sitemap\.xml).*$');

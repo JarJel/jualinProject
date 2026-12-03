@@ -30,10 +30,14 @@ Route::prefix('auth')->group(function () {
 Route::get('/universities', [VerificationController::class, 'getUniversities']);
 Route::get('/categories', [ProductController::class, 'getCategories']);
 Route::get('/products', [ProductController::class, 'publicIndex']);
+Route::get('/products/by-slug/{slug}', [ProductController::class, 'showBySlug']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 Route::post('/products/{id}/track-view', [ProductController::class, 'trackView']);
 Route::post('/products/{id}/track-wa-click', [ProductController::class, 'trackWaClick']);
 Route::get('/sellers/{id}/storefront', [ProductController::class, 'getSellerStorefront']);
+Route::get('/geo/popular', [ProductController::class, 'geoPopular']);
+Route::get('/geo/kampus/{slug}', [ProductController::class, 'geoKampus']);
+Route::get('/geo/area/{slug}', [ProductController::class, 'geoArea']);
 
 // Visitor tracking publik (deduplikasi harian per device/IP)
 Route::post('/track-visit', function (\Illuminate\Http\Request $request) {

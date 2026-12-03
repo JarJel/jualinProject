@@ -9,6 +9,7 @@ use App\Models\ProductImage;
 use App\Models\SellerAccount;
 use App\Models\User;
 use App\Services\FileStorageService;
+use App\Services\GeoCatalogService;
 use App\Services\QuotaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -245,6 +246,71 @@ class ProductController extends Controller
                 'university' => $seller->profile?->university?->name,
             ],
             'products' => $products,
+        ]);
+    }
+
+    /**
+     * Detail produk publik berdasarkan slug (untuk halaman /produk/{slug})
+     */
+    public function showBySlug(string $slug): JsonResponse
+    {
+        $product = Product::with([
+            'category',
+            'images',
+            'seller' => fn ($q) => $q->select('id', 'name', 'email_verified_at')->with(['profile.university', 'sellerAccount']),
+        ])
+            ->withBoostStatus()
+            ->where('slug', $slug)
+            ->where('status', 'active')
+            ->firstOrFail();
+
+        return response()->json([
+            'product' => $product,
+        ]);
+    }
+
+    /**
+     * Daftar kampus & area terpopuler untuk internal linking GEO SEO
+     */
+    public function geoPopular(GeoCatalogService $geoCatalog): JsonResponse
+    {
+        return response()->json([
+            'campuses' => $geoCatalog->getPopularCampuses(8),
+            'areas' => $geoCatalog->getPopularAreas(8),
+        ]);
+    }
+
+    /**
+     * Data programmatic GEO page berdasarkan kampus
+     */
+    public function geoKampus(string $slug, GeoCatalogService $geoCatalog): JsonResponse
+    {
+        $result = $geoCatalog->findCampusAndProducts($slug);
+        if (!$result) {
+            return response()->json(['message' => 'Kampus tidak ditemukan.'], 404);
+        }
+
+        return response()->json([
+            'type' => 'kampus',
+            'location' => $result['university'],
+            'products' => $result['products'],
+        ]);
+    }
+
+    /**
+     * Data programmatic GEO page berdasarkan area / kota
+     */
+    public function geoArea(string $slug, GeoCatalogService $geoCatalog): JsonResponse
+    {
+        $result = $geoCatalog->findAreaAndProducts($slug);
+        if (!$result) {
+            return response()->json(['message' => 'Area tidak ditemukan.'], 404);
+        }
+
+        return response()->json([
+            'type' => 'area',
+            'location' => $result['area'],
+            'products' => $result['products'],
         ]);
     }
 

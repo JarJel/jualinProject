@@ -48,6 +48,12 @@ const FeedbackPage = lazy(() =>
 const SellerStorefrontPage = lazy(() =>
   import('./pages/SellerStorefrontPage').then((m) => ({ default: m.SellerStorefrontPage }))
 );
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const GeoLandingPage = lazy(() =>
+  import('./pages/GeoLandingPage').then((m) => ({ default: m.GeoLandingPage }))
+);
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname || '/');
@@ -172,6 +178,12 @@ export default function App() {
     const cleanPath = currentPath.split('?')[0];
     if (cleanPath === '/toko' || cleanPath.startsWith('/toko/')) {
       return <SellerStorefrontPage onNavigate={navigate} />;
+    }
+    if (cleanPath.startsWith('/produk/')) {
+      return <ProductDetailPage onNavigate={navigate} />;
+    }
+    if (cleanPath.startsWith('/kampus/') || cleanPath.startsWith('/area/')) {
+      return <GeoLandingPage onNavigate={navigate} />;
     }
 
     const protectedAuthRoutes = ['/profile', '/history', '/verification', '/seller/payment'];
