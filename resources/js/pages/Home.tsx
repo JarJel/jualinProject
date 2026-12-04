@@ -52,6 +52,7 @@ interface CatalogProductItem {
   service_duration?: string;
   location?: string;
   primary_image_url?: string;
+  images?: Array<{ id: number; url: string; is_primary?: boolean }>;
   category?: CategoryItem;
   seller?: {
     id: number;
@@ -654,7 +655,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
             {/* Loading Skeleton / Empty State / Products Grid */}
             {loading && products.length === 0 ? (
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <div key={n} className="bg-white rounded-sm border border-[#0B0B0C]/20 p-4 animate-pulse space-y-3">
                     <div className="w-full h-48 bg-[#F4F4F0] rounded-xs"></div>
@@ -684,7 +685,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                 {products.map((item) => (
                   <article
                     key={item.id}
@@ -693,7 +694,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   >
                     <div>
                       {/* Thumbnail Image - Tetap Jelas & Tidak Hilang */}
-                      <div className="w-full h-48 bg-[#F4F4F0] relative overflow-hidden border-b border-[#0B0B0C]/10">
+                      <div className="w-full h-36 bg-[#F4F4F0] relative overflow-hidden border-b border-[#0B0B0C]/10">
                         {item.primary_image_url ? (
                           <img
                             src={item.primary_image_url}
@@ -739,31 +740,31 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                       </div>
 
                       {/* Content Detail */}
-                      <div className="p-3 sm:p-4 space-y-1.5 sm:space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-[9px] sm:text-[10px] font-mono font-bold text-[#0B0B0C]/60 uppercase tracking-wider">
+                      <div className="p-2.5 sm:p-3 space-y-1">
+                        <div className="flex items-center justify-between gap-1.5 text-[8px] sm:text-[9px] font-mono font-bold text-[#0B0B0C]/60 uppercase tracking-wider">
                           <span className="truncate min-w-0">{item.category?.name || 'Umum'}</span>
-                          <span className="truncate min-w-0 max-w-[90px] sm:max-w-[120px] text-right flex items-center gap-1 text-[#0B0B0C]/70 shrink-0">
-                            <MarkerPin01 className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0 text-[#0B0B0C]/50" />
+                          <span className="truncate min-w-0 max-w-[70px] sm:max-w-[90px] text-right flex items-center gap-0.5 text-[#0B0B0C]/70 shrink-0">
+                            <MarkerPin01 className="w-2.5 h-2.5 shrink-0 text-[#0B0B0C]/50" />
                             <span className="truncate">{item.seller?.profile?.city || item.location || 'Indonesia'}</span>
                           </span>
                         </div>
 
-                        <h3 className="font-display font-bold text-sm sm:text-base leading-snug text-[#0B0B0C] truncate group-hover:text-[#5E369C] transition-colors">
+                        <h3 className="font-display font-bold text-xs sm:text-sm leading-snug text-[#0B0B0C] truncate group-hover:text-[#5E369C] transition-colors">
                           {item.name}
                         </h3>
 
-                        <p className="text-[11px] sm:text-xs text-[#0B0B0C]/70 line-clamp-1 sm:line-clamp-2 leading-relaxed">
+                        <p className="text-[10px] sm:text-[11px] text-[#0B0B0C]/70 line-clamp-1 leading-relaxed">
                           {item.description}
                         </p>
 
-                        <div className="pt-1 sm:pt-2">
-                          <div className="font-mono font-bold text-sm sm:text-base text-[#0B0B0C] truncate">
+                        <div className="pt-0.5 sm:pt-1">
+                          <div className="font-mono font-bold text-xs sm:text-sm text-[#0B0B0C] truncate">
                             Rp {Number(item.price).toLocaleString('id-ID')}
                             {item.listing_type === 'service' && item.service_duration && (
-                              <span className="text-[10px] font-normal text-[#0B0B0C]/60"> / {item.service_duration}</span>
+                              <span className="text-[9px] font-normal text-[#0B0B0C]/60"> / {item.service_duration}</span>
                             )}
                             {item.listing_type === 'service' && item.pricing_type === 'starting_from' && (
-                              <span className="text-[10px] font-normal text-[#0B0B0C]/60"> (Mulai dari)</span>
+                              <span className="text-[9px] font-normal text-[#0B0B0C]/60"> (Mulai dari)</span>
                             )}
                           </div>
                         </div>
@@ -771,16 +772,16 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                     </div>
 
                     {/* Card Footer: Penjual & Tombol Chat WA */}
-                    <div className="p-3 sm:p-4 pt-2.5 sm:pt-3 border-t border-[#0B0B0C]/10 bg-[#F4F4F0]/60 flex items-center justify-between gap-2">
+                    <div className="p-2.5 sm:p-3 pt-2 border-t border-[#0B0B0C]/10 bg-[#F4F4F0]/60 flex items-center justify-between gap-1.5">
                       <div className="overflow-hidden min-w-0">
                         <div className="flex items-center gap-1">
-                          <p className="text-[11px] sm:text-xs font-semibold text-[#0B0B0C] truncate">{item.seller?.name || 'Mahasiswa'}</p>
+                          <p className="text-[10px] sm:text-[11px] font-semibold text-[#0B0B0C] truncate">{item.seller?.name || 'Mahasiswa'}</p>
                           <span title="Mahasiswa Terverifikasi" className="inline-flex shrink-0">
-                            <CheckCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600" />
+                            <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600" />
                           </span>
                         </div>
-                        <p className="text-[9px] sm:text-[10px] font-mono text-[#0B0B0C]/60 flex items-center gap-1 mt-0.5 min-w-0">
-                          <Building01 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#0B0B0C]/40 shrink-0" />
+                        <p className="text-[8px] sm:text-[9px] font-mono text-[#0B0B0C]/60 flex items-center gap-0.5 mt-0.5 min-w-0">
+                          <Building01 className="w-2.5 h-2.5 text-[#0B0B0C]/40 shrink-0" />
                           <span className="truncate">{item.seller?.profile?.university?.name || 'Mahasiswa Terverifikasi'}</span>
                         </p>
                       </div>
@@ -791,11 +792,10 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                           e.stopPropagation();
                           handleChatWhatsApp(item);
                         }}
-                        className="shrink-0 text-[10px] sm:text-xs font-mono uppercase font-bold px-2 sm:px-3 py-1 sm:py-1.5 bg-[#0B0B0C] text-[#E1BEEF] hover:bg-[#5E369C] hover:text-white rounded-sm border border-[#0B0B0C] transition-colors flex items-center gap-1 cursor-pointer"
+                        className="shrink-0 text-[9px] sm:text-[10px] font-mono uppercase font-bold px-2 py-1 bg-[#0B0B0C] text-[#E1BEEF] hover:bg-[#5E369C] hover:text-white rounded-sm border border-[#0B0B0C] transition-colors flex items-center gap-1 cursor-pointer"
                       >
-                        <MessageCircle01 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                        <span className="hidden sm:inline">Chat WA</span>
-                        <span className="sm:hidden">WA</span>
+                        <MessageCircle01 className="w-3 h-3" />
+                        <span>WA</span>
                       </button>
                     </div>
                   </article>
@@ -805,7 +805,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
             {/* SKELETON LOADING KETIKA SCROLL MENTOK KE BAWAH (LOAD MORE) */}
             {loadingMore && (
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 pt-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 pt-2">
                 {[1, 2, 3].map((n) => (
                   <div key={n} className="bg-white rounded-sm border border-[#0B0B0C]/20 p-4 animate-pulse space-y-3">
                     <div className="w-full h-44 bg-[#F4F4F0] rounded-xs"></div>
@@ -872,31 +872,88 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
             <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
               {/* Kolom Kiri: Galeri Foto */}
-              <div className="space-y-3 min-w-0 flex justify-center items-start">
-                <div className={`${selectedProduct.primary_image_url ? 'w-fit max-w-full' : 'w-full aspect-square'} rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 overflow-hidden relative`}>
-                  {selectedProduct.primary_image_url ? (
-                    <img
-                      src={selectedProduct.primary_image_url}
-                      alt={formatProductAlt(
-                        selectedProduct.name,
-                        selectedProduct.seller?.profile?.university?.name ||
-                          selectedProduct.seller?.profile?.city ||
-                          selectedProduct.location
+              {(() => {
+                const rawImages = selectedProduct.images && selectedProduct.images.length > 0
+                  ? [...selectedProduct.images].sort((a, b) => Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)))
+                  : selectedProduct.primary_image_url
+                    ? [{ id: 0, url: selectedProduct.primary_image_url, is_primary: true }]
+                    : [];
+                const currentImg = rawImages[activeImageIndex]?.url || rawImages[0]?.url || null;
+
+                return (
+                  <div className="space-y-3 min-w-0 flex flex-col items-center">
+                    <div className={`${currentImg ? 'w-fit max-w-full' : 'w-full aspect-square'} rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 overflow-hidden relative`}>
+                      {currentImg ? (
+                        <img
+                          src={currentImg}
+                          alt={formatProductAlt(
+                            selectedProduct.name,
+                            selectedProduct.seller?.profile?.university?.name ||
+                              selectedProduct.seller?.profile?.city ||
+                              selectedProduct.location
+                          )}
+                          className="block w-auto max-w-full max-h-[360px] sm:max-h-[460px] object-contain"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
+                          <Package className="w-16 h-16 opacity-30" />
+                        </div>
                       )}
-                      className="block w-auto max-w-full max-h-[360px] sm:max-h-[460px] object-contain"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
-                      <Package className="w-16 h-16 opacity-30" />
+                      {selectedProduct.listing_type === 'product' && selectedProduct.condition && (
+                        <span className="absolute top-3 left-3 text-[10px] font-mono uppercase font-bold px-2.5 py-0.5 rounded-xs shadow-xs bg-white text-[#0B0B0C] border border-[#0B0B0C]/25">
+                          Kondisi: {selectedProduct.condition === 'new' ? 'Baru' : 'Bekas'}
+                        </span>
+                      )}
+                      {rawImages.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setActiveImageIndex((prev) => (prev - 1 + rawImages.length) % rawImages.length)}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-[#0B0B0C]/25 text-[#0B0B0C] flex items-center justify-center hover:bg-[#0B0B0C] hover:text-white transition-colors cursor-pointer shadow-xs"
+                            aria-label="Foto sebelumnya"
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setActiveImageIndex((prev) => (prev + 1) % rawImages.length)}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-[#0B0B0C]/25 text-[#0B0B0C] flex items-center justify-center hover:bg-[#0B0B0C] hover:text-white transition-colors cursor-pointer shadow-xs"
+                            aria-label="Foto berikutnya"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                          <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-xs bg-[#0B0B0C]/80 text-white font-mono text-[10px] font-bold">
+                            {activeImageIndex + 1} / {rawImages.length}
+                          </span>
+                        </>
+                      )}
                     </div>
-                  )}
-                  {selectedProduct.listing_type === 'product' && selectedProduct.condition && (
-                    <span className="absolute top-3 left-3 text-[10px] font-mono uppercase font-bold px-2.5 py-0.5 rounded-xs shadow-xs bg-white text-[#0B0B0C] border border-[#0B0B0C]/25">
-                      Kondisi: {selectedProduct.condition === 'new' ? 'Baru' : 'Bekas'}
-                    </span>
-                  )}
-                </div>
-              </div>
+
+                    {rawImages.length > 1 && (
+                      <div className="flex flex-wrap items-center justify-center gap-2 w-full">
+                        {rawImages.map((img, idx) => (
+                          <button
+                            key={img.id || idx}
+                            type="button"
+                            onClick={() => setActiveImageIndex(idx)}
+                            className={`w-14 h-14 rounded-sm overflow-hidden border-2 bg-[#F4F4F0] transition-all cursor-pointer ${
+                              idx === activeImageIndex
+                                ? 'border-[#5E369C] ring-2 ring-[#5E369C]/25'
+                                : 'border-[#0B0B0C]/20 opacity-70 hover:opacity-100'
+                            }`}
+                          >
+                            <img
+                              src={img.url}
+                              alt={`${selectedProduct.name} - Foto ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Kolom Kanan: Detail & Info Penjual */}
               <div className="space-y-4 sm:space-y-5 flex flex-col justify-between min-w-0">

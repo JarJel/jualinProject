@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle,
+  ChevronLeft,
+  ChevronRight,
   MarkerPin01,
   MessageCircle01,
   Package,
@@ -27,6 +29,7 @@ interface DetailProduct {
   service_duration?: string;
   location?: string;
   primary_image_url?: string | null;
+  images?: Array<{ id: number; url: string; is_primary?: boolean }>;
   category?: { id: number; name: string; slug: string };
   seller?: {
     id: number;
@@ -42,6 +45,7 @@ interface DetailProduct {
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ onNavigate }) => {
   const slug = window.location.pathname.replace(/^\/produk\/?/, '').split('/')[0];
   const [product, setProduct] = useState<DetailProduct | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -171,26 +175,83 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ onNavigate
         </nav>
 
         <div className="bg-white p-5 sm:p-8 rounded-sm border border-[#0B0B0C] shadow-[8px_8px_0px_0px_#5E369C] grid md:grid-cols-2 gap-6 sm:gap-8">
-          <div className="flex justify-center items-start min-w-0">
-            <div className={`${product.primary_image_url ? 'w-fit max-w-full' : 'w-full aspect-square'} rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 overflow-hidden relative`}>
-              {product.primary_image_url ? (
-                <img
-                  src={product.primary_image_url}
-                  alt={formatProductAlt(product.name, locationName)}
-                  className="block w-auto max-w-full max-h-[380px] sm:max-h-[460px] object-contain"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
-                  <Package className="w-16 h-16 opacity-30" />
+          {(() => {
+            const rawImages = product.images && product.images.length > 0
+              ? [...product.images].sort((a, b) => Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)))
+              : product.primary_image_url
+                ? [{ id: 0, url: product.primary_image_url, is_primary: true }]
+                : [];
+            const currentImg = rawImages[activeImageIndex]?.url || rawImages[0]?.url || null;
+
+            return (
+              <div className="space-y-3 flex flex-col items-center min-w-0">
+                <div className={`${currentImg ? 'w-fit max-w-full' : 'w-full aspect-square'} rounded-sm bg-[#F4F4F0] border border-[#0B0B0C]/20 overflow-hidden relative`}>
+                  {currentImg ? (
+                    <img
+                      src={currentImg}
+                      alt={formatProductAlt(product.name, locationName)}
+                      className="block w-auto max-w-full max-h-[380px] sm:max-h-[460px] object-contain"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[#0B0B0C]/30">
+                      <Package className="w-16 h-16 opacity-30" />
+                    </div>
+                  )}
+                  {product.listing_type === 'product' && product.condition && (
+                    <span className="absolute top-3 left-3 text-[10px] font-mono uppercase font-bold px-2.5 py-0.5 rounded-xs bg-white text-[#0B0B0C] border border-[#0B0B0C]/25">
+                      Kondisi: {product.condition === 'new' ? 'Baru' : 'Bekas'}
+                    </span>
+                  )}
+                  {rawImages.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setActiveImageIndex((prev) => (prev - 1 + rawImages.length) % rawImages.length)}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-[#0B0B0C]/25 text-[#0B0B0C] flex items-center justify-center hover:bg-[#0B0B0C] hover:text-white transition-colors cursor-pointer"
+                        aria-label="Foto sebelumnya"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveImageIndex((prev) => (prev + 1) % rawImages.length)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-[#0B0B0C]/25 text-[#0B0B0C] flex items-center justify-center hover:bg-[#0B0B0C] hover:text-white transition-colors cursor-pointer"
+                        aria-label="Foto berikutnya"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                      <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-xs bg-[#0B0B0C]/80 text-white font-mono text-[10px] font-bold">
+                        {activeImageIndex + 1} / {rawImages.length}
+                      </span>
+                    </>
+                  )}
                 </div>
-              )}
-              {product.listing_type === 'product' && product.condition && (
-                <span className="absolute top-3 left-3 text-[10px] font-mono uppercase font-bold px-2.5 py-0.5 rounded-xs bg-white text-[#0B0B0C] border border-[#0B0B0C]/25">
-                  Kondisi: {product.condition === 'new' ? 'Baru' : 'Bekas'}
-                </span>
-              )}
-            </div>
-          </div>
+
+                {rawImages.length > 1 && (
+                  <div className="flex flex-wrap items-center justify-center gap-2 w-full">
+                    {rawImages.map((img, idx) => (
+                      <button
+                        key={img.id || idx}
+                        type="button"
+                        onClick={() => setActiveImageIndex(idx)}
+                        className={`w-14 h-14 rounded-sm overflow-hidden border-2 bg-[#F4F4F0] transition-all cursor-pointer ${
+                          idx === activeImageIndex
+                            ? 'border-[#5E369C] ring-2 ring-[#5E369C]/25'
+                            : 'border-[#0B0B0C]/20 opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={img.url}
+                          alt={`${product.name} - Foto ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="space-y-5 flex flex-col justify-between min-w-0">
             <div className="space-y-3">
