@@ -18,4 +18,9 @@ class EmailVerificationOtp extends Model
     protected $casts = [
         'expires_at' => 'datetime',
     ];
+
+    public function isExpired(): bool
+    {
+        return $this->expires_at ? now()->isAfter($this->expires_at) : true;
+    }
 }

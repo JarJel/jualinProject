@@ -116,6 +116,18 @@ export default function App() {
     api.setUser(user);
   };
 
+  const handleLogout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Abaikan jika token expired
+    } finally {
+      api.clearToken();
+      handleUserUpdate(null);
+      navigate('/');
+    }
+  };
+
   useEffect(() => {
     checkAuth();
     api.post('/track-visit', {}).catch(() => {});
@@ -277,6 +289,7 @@ export default function App() {
             onNavigate={navigate}
             user={currentUser}
             onUserUpdated={(updated) => handleUserUpdate(updated)}
+            onLogout={handleLogout}
           />
         );
       case '/admin/dashboard':
@@ -284,7 +297,7 @@ export default function App() {
           <SuperadminDashboard
             onNavigate={navigate}
             user={currentUser}
-            onLogout={() => handleUserUpdate(null)}
+            onLogout={handleLogout}
           />
         );
       default:

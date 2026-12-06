@@ -25,6 +25,7 @@ interface SellerDashboardProps {
   onNavigate: (path: string) => void;
   user: User | null;
   onUserUpdated: (user: User) => void;
+  onLogout?: () => void;
 }
 
 type TabType = 'overview' | 'products' | 'payment-status' | 'settings';
@@ -57,7 +58,7 @@ interface ProductItem {
 
 const VALID_SELLER_TABS: TabType[] = ['overview', 'products', 'payment-status', 'settings'];
 
-export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, user, onUserUpdated }) => {
+export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, user, onUserUpdated, onLogout }) => {
   // Sync tab dengan URL query parameter (?tab=...) agar tetap persisten saat halaman di-refresh
   const [activeTab, setActiveTabState] = useState<TabType>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -517,6 +518,10 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, us
   };
 
   const handleLogout = async () => {
+    if (onLogout) {
+      await onLogout();
+      return;
+    }
     try {
       await api.post('/auth/logout');
     } catch {

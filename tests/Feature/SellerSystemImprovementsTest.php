@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\BoostPackage;
 use App\Models\Category;
+use App\Models\EmailVerificationOtp;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\SellerAccount;
@@ -204,5 +205,31 @@ class SellerSystemImprovementsTest extends TestCase
             'listing_quota' => 15,
             'bonus_boost_quantity' => 3,
         ]);
+    }
+
+    public function test_forgot_password_verify_otp_and_reset_password(): void
+    {
+        $seller = $this->createVerifiedSeller();
+
+        $this->postJson('/api/auth/forgot-password', [
+            'email' => $seller->email,
+        ])->assertStatus(200);
+
+        $otpRecord = EmailVerificationOtp::where('email', $seller->email)->firstOrFail();
+
+        $verifyRes = $this->postJson('/api/auth/verify-reset-otp', [
+            'email' => $seller->email,
+            'otp' => $otpRecord->otp,
+        ]);
+
+        $verifyRes->assertStatus(200)
+            ->assertJsonStructure(['message', 'reset_token']);
+
+        $this->postJson('/api/auth/reset-password', [
+            'email' => $seller->email,
+            'token' => $verifyRes->json('reset_token'),
+            'password' => 'NewPassword123!',
+            'password_confirmation' => 'NewPassword123!',
+        ])->assertStatus(200);
     }
 }
